@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; connect-src https://*.firebaseio.com wss://*.firebaseio.com https://*.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <title>بوابة العائلة - مخيم الأصدقاء الجلاء</title>
+    <meta name="theme-color" content="#0f766e">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f1f5f9; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 700px; }
+        
+        .card-box { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-top: 2vh; text-align: center; }
+        .camp-brand { margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+        .camp-brand h1 { color: #1e293b; font-size: 1.5rem; font-weight: 700; }
+        
+        .input-group { text-align: right; margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; color: #475569; font-weight: bold; font-size: 14px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+        .section-title { text-align: right; color: #2563eb; font-size: 16px; margin: 20px 0 10px 0; border-bottom: 1px dashed #cbd5e1; padding-bottom: 5px; }
+        
+        button { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; font-weight: bold; margin-top: 10px; color: white; transition: 0.2s;}
+        .btn-primary { background-color: #2563eb; } 
+        .btn-success { background-color: #10b981; } 
+        .btn-warning { background-color: #f59e0b; color: white;} 
+        .btn-danger { background-color: #ef4444; width: auto; padding: 6px 14px; font-size: 13px; }
+        .btn-purple { background-color: #8b5cf6; color: white; }
+        
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .card { background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; text-align: right; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-top: 4px solid #e2e8f0;}
+        .card p { margin-bottom: 8px; color: #334155; font-size: 14px; }
+        
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .nav-link { margin-top: 15px; font-size: 14px; color: #2563eb; cursor: pointer; display: inline-block; font-weight: bold; }
+        .hidden { display: none !important; }
+        
+        .aid-banner { background: #dcfce7; border: 1px solid #86efac; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 15px; }
+        .aid-banner h4 { color: #166534; margin-bottom: 5px; }
+        .aid-banner p { color: #15803d; font-weight: bold; font-size: 15px; margin: 0; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: right; }
+        th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #f8fafc; color: #475569; }
+
+
+        .contact{background:#fff;border-radius:10px;padding:14px;margin:15px 0;text-align:right;box-shadow:0 2px 4px rgba(0,0,0,.05);border-right:4px solid #25d366}
+        .contact h4{color:#166534;margin-bottom:6px;font-size:15px}
+        .contact a{display:inline-block;margin:6px 0 0 6px;padding:9px 13px;border-radius:6px;color:#fff;text-decoration:none;font-size:13px;font-weight:bold}
+        .a-wa{background:#25d366}.a-tel{background:#2563eb}.a-grp{background:#0f766e}
+        .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px}
+        .notice{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:12px;margin-bottom:12px;text-align:right}
+        .notice h4{color:#92400e;margin-bottom:4px}
+        .pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:bold;color:#fff}
+        .p-pending{background:#d97706}.p-accepted{background:#16a34a}.p-rejected{background:#dc2626}.p-answered{background:#2563eb}.p-sent{background:#64748b}
+        #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9999;max-width:90vw;text-align:center}
+        #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+        details.faq{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:8px;text-align:right}
+        details.faq summary{cursor:pointer;font-weight:bold;color:#1e293b;font-size:14px}
+        details.faq p{margin-top:8px;color:#475569;font-size:13px;line-height:1.8}
+        input.locked{background:#f1f5f9;color:#64748b;cursor:not-allowed}
+        .lock-note{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:8px;padding:10px;font-size:13px;text-align:right;margin-bottom:12px;line-height:1.7}
+        .site-foot{text-align:center;color:#94a3b8;font-size:12px;margin:18px 0 8px}
+        .pw-toggle{display:inline-block;margin-top:4px;font-size:12px;color:#2563eb;cursor:pointer;font-weight:bold}
+        .sub-muted{color:#64748b;font-size:12px;margin-top:6px;text-align:right}
+
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .action-grid { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   تحسينات الواجهة والحركة - بوابة العائلة
+   ========================================================================== */
+:root{
+  --brand:#0f766e; --brand-d:#0b5a54; --brand-l:#e6f4f2; --accent:#d9a441;
+  --ink:#15262b; --muted:#5d6e73; --line:#d9e2e4; --bg:#edf1f2;
+  --danger:#c0392b; --warn:#b7791f; --ok:#1d8a5f;
+  --r-md:14px; --r-sm:10px; --ease:cubic-bezier(.2,.7,.2,1);
+  --shadow:0 1px 2px rgba(18,41,45,.06),0 6px 20px rgba(18,41,45,.07);
+}
+*{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Geneva,Verdana,sans-serif!important}
+body{background:var(--bg)!important;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6;padding:16px!important;min-height:100vh}
+:focus-visible{outline:3px solid rgba(15,118,110,.45);outline-offset:2px;border-radius:8px}
+
+/* ---------- البطاقات ---------- */
+.card-box{border-radius:18px!important;border:1px solid var(--line);box-shadow:var(--shadow)!important;padding:1.6rem!important;margin-top:3vh!important}
+.camp-brand{border-bottom:1px solid var(--line)!important}
+.camp-brand h1{font-size:1.45rem!important;color:var(--ink)!important}
+.camp-brand p{color:var(--muted);font-size:14px;margin-top:2px}
+.card{border-radius:var(--r-md)!important;border:1px solid var(--line);border-top-width:3px!important;box-shadow:var(--shadow)!important}
+.card h3{font-weight:700}
+.dashboard-header{border-radius:var(--r-md)!important;border:1px solid var(--line);box-shadow:var(--shadow)!important}
+.dashboard-header h3{color:var(--brand-d)!important}
+
+/* ---------- الحقول ---------- */
+label{color:var(--muted)!important;font-weight:600!important}
+input,select,textarea{border:1px solid #c6d3d6!important;border-radius:var(--r-sm)!important;min-height:46px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)!important;box-shadow:0 0 0 3px rgba(15,118,110,.18)}
+input.locked{background:#f1f5f6!important}
+.section-title{color:var(--brand)!important;border-bottom-color:var(--line)!important}
+.lock-note{border-radius:var(--r-sm);background:#eaf4f9;border-color:#bcd9e8;color:#1d4e69}
+.form-err{display:none;margin:4px 0 8px;background:#fdecea;color:#8c2a20;border:1px solid #f3b9b2;border-radius:var(--r-sm);padding:10px 12px;font-size:14px;text-align:right}
+.form-err.show{display:block;animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-inline-end:70px}
+.pw-wrap button{position:absolute;inset-block:5px;inset-inline-end:5px;width:auto!important;margin:0!important;padding:0 12px!important;background:var(--brand-l)!important;color:var(--brand-d)!important;font-size:13px!important;border-radius:8px!important}
+
+/* ---------- الأزرار ---------- */
+button{border-radius:var(--r-sm)!important;min-height:46px;transition:transform .12s var(--ease),filter .15s,box-shadow .15s!important;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+button:hover{filter:brightness(1.07)}
+button:active{transform:translateY(1px) scale(.985);box-shadow:none}
+button:disabled{opacity:.65;pointer-events:none}
+.btn-primary{background:var(--brand)!important}
+.btn-success{background:var(--ok)!important}
+.btn-warning{background:var(--warn)!important}
+.btn-danger{background:var(--danger)!important;min-height:38px}
+.btn-purple{background:#5b4fc4!important}
+button.is-loading{position:relative;color:transparent!important}
+button.is-loading::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nav-link{padding:6px 2px;color:var(--brand)!important}
+.nav-link:hover{text-decoration:underline}
+.action-grid button{min-height:52px}
+td button{min-height:34px}
+
+/* ---------- الجداول ---------- */
+table{font-size:14px!important}
+th{background:#eef4f4!important;color:#34494d!important;font-weight:700!important;white-space:nowrap}
+td,th{border-bottom:1px solid #e6edee!important;padding:10px 12px!important}
+tbody tr:hover{background:#f6fafa}
+.pill{border-radius:999px!important;padding:3px 11px!important}
+
+/* ---------- لافتة آخر مساعدة (اللحظة الأهم في الصفحة) ---------- */
+.aid-banner{border-radius:var(--r-md)!important;background:linear-gradient(135deg,#e5f5ec,#d3eee0)!important;border:1px solid #9bd3b4!important;text-align:right!important;padding:16px 18px!important;animation:bannerIn .6s var(--ease) .1s both}
+.aid-banner h4{color:#14563a!important;font-size:14px}
+.aid-banner p{color:#0f4a31!important;font-size:17px!important}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-10px) scale(.985)}to{opacity:1;transform:none}}
+.notice{border-radius:var(--r-md)!important;background:#fff8e6!important}
+.contact{border-radius:var(--r-md)!important;border-right-color:#25d366!important}
+.contact a{border-radius:var(--r-sm)!important;min-height:40px}
+details.faq{border-radius:var(--r-sm)!important}
+details.faq[open]{background:#fff}
+details.faq summary{padding:2px 0}
+
+/* ---------- الانتقال بين الشاشات (استجابة لضغطة المستخدم) ---------- */
+.view-enter{animation:viewIn .28s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- الإشعار ---------- */
+#toast{background:#142a2e!important;border-inline-start:4px solid var(--ok);border-radius:12px!important;max-width:min(520px,92vw);text-align:right;line-height:1.6;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+#toast.err{border-inline-start-color:var(--danger)}
+#toast.warn{border-inline-start-color:var(--accent)}
+
+/* ---------- فلترة الجداول (بحث + تصفية) ---------- */
+.mf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}
+.mf input[type=search]{flex:1;min-width:150px;min-height:40px!important;font-size:14px}
+.mf select{width:auto;min-width:130px;min-height:40px!important;font-size:14px}
+.mf-count{font-size:12px;color:var(--muted);margin-inline-start:auto}
+.mf.hidden{display:none!important}
+tr.mf-hide{display:none!important}
+.mf-empty td{text-align:center;color:var(--muted);padding:18px!important}
+
+.site-foot{color:#8aa0a3!important}
+@media (max-width:600px){
+  body{padding:10px!important}
+  .card-box{padding:1.2rem!important}
+  input,select,textarea{font-size:16px!important}
+}
+@media print{.mf,#toast{display:none!important}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* ==========================================================================
+   ثيم v2 للبوابة (نفس لغة تصميم صفحة الإدارة)
+   ========================================================================== */
+:root{--canvas:#eceef1;--dark:#111114;--accent:#6d5ce8;--accent-l:#efecfd;--muted:#7b808c;--line:#e7e9ee;
+  --lav:#e6e0fb;--pink:#fbe3ec;--mint:#dcf2e6;--sky:#dce9fc;--peach:#fee9d6;--brand:#111114;--brand-d:#000;--brand-l:#f3f0fe;--r-md:24px;--r-sm:16px;
+  --shadow:0 1px 2px rgba(20,20,30,.04),0 8px 24px rgba(20,20,30,.05)}
+body{background:var(--canvas)!important}
+:focus-visible{outline:3px solid rgba(109,92,232,.4)}
+.card-box,.card{border:0!important;border-top-width:0!important;border-radius:var(--r-md)!important;box-shadow:var(--shadow)!important}
+.card-box{max-width:520px}
+.camp-brand{border-bottom:0!important}
+.camp-brand h1{font-size:1.6rem!important;font-weight:700!important}
+.card h3{font-size:1.1rem}
+.dashboard-header{border:0!important;background:linear-gradient(120deg,#e3dcfa,#d4d0f7 60%,#cdd9fb)!important;border-radius:var(--r-md)!important;box-shadow:none!important;position:relative;overflow:hidden;padding:20px 22px!important}
+.dashboard-header h3{color:#241a5c!important;font-size:1.3rem;position:relative;z-index:1}
+.dashboard-header::after{content:"";position:absolute;inset-inline-end:-30px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9,#a18df044 70%);animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(14px) scale(1.05)}}
+.aid-banner{background:var(--mint)!important;border:0!important;border-radius:var(--r-md)!important}
+.aid-banner h4{color:#1b5e40!important}.aid-banner p{color:#0f4a31!important}
+.notice{background:var(--peach)!important;border:0!important;border-radius:var(--r-md)!important}
+.contact{background:var(--sky)!important;border:0!important;border-radius:var(--r-md)!important}
+details.faq{background:#f5f6f8!important;border:0!important;border-radius:var(--r-sm)!important}
+input,select,textarea{background:#f5f6f8!important;border:1px solid transparent!important;border-radius:var(--r-sm)!important}
+input:focus,select:focus,textarea:focus{background:#fff!important;border-color:var(--accent)!important;box-shadow:0 0 0 4px rgba(109,92,232,.14)!important}
+.section-title{background:var(--accent-l);color:var(--accent)!important;border-bottom:0!important;display:inline-block;padding:5px 14px;border-radius:999px;font-size:13px!important}
+button{border-radius:999px!important;font-weight:600!important;box-shadow:none!important}
+.btn-primary{background:var(--dark)!important}
+.btn-success{background:#1f9d6b!important}
+.btn-warning{background:var(--dark)!important}
+.btn-purple{background:var(--accent)!important}
+.btn-danger{background:#e5566d!important}
+.nav-link{color:var(--accent)!important}
+.pw-wrap button{background:var(--accent-l)!important;color:var(--accent)!important}
+th{background:#f4f5f8!important;color:var(--muted)!important;font-weight:600!important;font-size:12.5px}
+td,th{border-bottom:1px solid #f0f1f5!important}
+tbody tr:hover{background:var(--brand-l)}
+.pill{border-radius:999px!important}
+.action-grid button{transition:transform .22s cubic-bezier(.2,.7,.2,1)!important}
+.action-grid button:hover{transform:translateY(-4px)}
+#toast{background:#111114!important;border-radius:999px!important;border-inline-start:0;padding:12px 22px}
+#toast::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#35d08f;margin-inline-end:10px}
+#toast.err::before{background:#ff5a5f}#toast.warn::before{background:#ffc247}
+.mf input[type=search]{background:#f5f6f8!important}
+.dashboard-header>*{position:relative;z-index:1}
+.card h3{color:var(--ink)!important}
+
+/* ---------- ثيم v3 للبوابة: تجانس + حياة ---------- */
+body{position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(520px 380px at 90% -4%,rgba(173,156,245,.28),transparent 70%),radial-gradient(460px 380px at 2% 102%,rgba(150,222,186,.26),transparent 70%)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+#dashboardSection>*,.view-enter>.card{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+#dashboardSection>*:nth-child(2){animation-delay:.07s}#dashboardSection>*:nth-child(3){animation-delay:.14s}
+#dashboardSection>*:nth-child(4){animation-delay:.21s}#dashboardSection>*:nth-child(5){animation-delay:.28s}
+#dashboardSection>*:nth-child(n+6){animation-delay:.35s}
+.card{transition:box-shadow .25s}
+.card:hover{box-shadow:0 2px 4px rgba(20,20,30,.05),0 14px 34px rgba(20,20,30,.08)!important}
+.dashboard-header h3::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#1f9d6b;margin-inline-end:10px;animation:livePulse 1.8s ease-out infinite;vertical-align:middle}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(31,157,107,.55)}100%{box-shadow:0 0 0 10px rgba(31,157,107,0)}}
+.card h3,.card h4{color:var(--ink)!important}
+th{letter-spacing:0}
+.btn-primary,.btn-warning{background:var(--dark)!important}
+
+/* ==========================================================================
+   بوابة المستفيد كلوحة تحكم: قائمة جانبية يسار + أقسام تُعرض منفردة + صورة هوية
+   ========================================================================== */
+#appShell{min-height:100vh}
+body.in-app{padding:0!important}
+body.in-app .card-box{margin-top:0!important}
+#appBody{padding:12px 12px 100px}
+#appMain{max-width:980px;margin:0 auto}
+#appMain .card-box{max-width:820px;margin:0 auto 18px!important;padding:1.4rem!important}
+#appMain #dashboardSection>*{margin-bottom:14px}
+.tab-off{display:none!important}
+
+/* ---------- الشريط العلوي ---------- */
+#topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px 12px;background:linear-gradient(var(--canvas) 70%,transparent);backdrop-filter:blur(6px)}
+.tb-title{display:flex;flex-direction:column;line-height:1.25}.tb-title b{font-size:1.15rem}.tb-title small{color:var(--muted);font-size:12px}
+.tb-actions{display:flex;align-items:center;gap:8px;position:relative}
+.tb-btn{width:44px;min-height:44px!important;height:44px;border-radius:50%!important;background:#fff!important;color:var(--ink)!important;font-size:18px;display:grid;place-items:center;padding:0!important;box-shadow:var(--shadow)!important}
+.tb-user{background:transparent!important;padding:0!important;min-height:0!important;box-shadow:none!important;border-radius:50%!important}
+.avatar{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent-l) center/cover no-repeat;color:var(--accent);font-weight:700;font-size:1.1rem;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(20,20,30,.12);overflow:hidden}
+.avatar.xl{width:84px;height:84px;font-size:2rem;flex:0 0 84px}
+.user-menu{position:absolute;top:54px;inset-inline-end:0;background:#fff;border-radius:20px;box-shadow:0 18px 44px rgba(20,20,30,.18);padding:8px;min-width:230px;z-index:50;animation:rise .25s both}
+.user-menu button{width:100%;text-align:right;background:transparent!important;color:var(--ink)!important;font-weight:600!important;min-height:44px!important;display:flex;gap:10px;align-items:center;border-radius:14px!important;padding:0 12px!important}
+.user-menu button:hover{background:var(--accent-l)!important;filter:none}
+.user-menu .um-name{padding:8px 12px 6px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px}
+
+/* ---------- القائمة (جانبية على الشاشات الكبيرة، سفلية على الجوال) ---------- */
+#rail{display:none}
+.nv{background:transparent!important;color:#a9adb8!important;display:flex;align-items:center;gap:12px;border-radius:999px!important;min-height:0!important;padding:4px 6px!important;white-space:nowrap;overflow:hidden;box-shadow:none!important;font-weight:500!important;font-size:14px}
+.nv .ic{flex:0 0 42px;height:42px;display:grid;place-items:center;font-size:19px;border-radius:50%;transition:transform .25s cubic-bezier(.2,.7,.2,1),background .2s}
+.nv:hover{background:rgba(255,255,255,.07)!important;color:#fff!important;filter:none}.nv:hover .ic{transform:scale(1.12)}
+.nv.on{color:#fff!important}.nv.on .ic{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+#bottomNav{position:fixed;inset-inline:10px;bottom:10px;z-index:60;display:flex;justify-content:space-around;background:#111114;border-radius:28px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+#bottomNav .nv{flex-direction:column;gap:0;padding:2px 4px!important;flex:1;justify-content:center;font-size:10.5px;overflow:visible}
+#bottomNav .nv .ic{flex-basis:32px;height:32px;font-size:18px}#bottomNav .nv.on .ic{background:#fff}
+#bottomNav .nv .lb{opacity:.85}
+@media (min-width:900px){
+  #bottomNav{display:none}
+  #rail{display:flex;flex-direction:column;position:fixed;left:16px;top:16px;bottom:16px;width:76px;background:#111114;border-radius:32px;padding:14px 12px;z-index:60;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.28);transition:width .28s cubic-bezier(.2,.7,.2,1)}
+  #rail:hover{width:230px}
+  .rail-logo{font-size:26px;text-align:center;padding:4px 0 12px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:10px;white-space:nowrap;overflow:hidden}
+  #railNav{display:flex;flex-direction:column;gap:2px;flex:1}
+  #rail .nv .lb{opacity:0;transition:opacity .2s}#rail:hover .nv .lb{opacity:1}
+  .rail-sep{height:1px;background:rgba(255,255,255,.12);margin:8px 6px}
+  #appBody{margin-left:108px;padding:18px 30px 40px}
+}
+
+/* ---------- بطاقات الأرقام ---------- */
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (min-width:700px){.kpi{grid-template-columns:repeat(4,1fr)}}
+.kp{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;border-radius:24px!important;padding:16px!important;min-height:128px!important;color:var(--ink)!important;font-weight:600!important;overflow:hidden;transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s!important}
+.kp:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(20,20,30,.1)!important;filter:none}
+.kp .s-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.72);display:grid;place-items:center;font-size:18px}
+.kp .s-l{font-size:13px;color:#454a58}.kp b{margin-top:auto;font-size:2rem;line-height:1.1;font-weight:700}
+.t-lav{background:var(--lav)!important}.t-pink{background:var(--pink)!important}.t-mint{background:var(--mint)!important}.t-sky{background:var(--sky)!important}.t-peach{background:var(--peach)!important}
+
+@media (prefers-reduced-motion:reduce){.kp,.user-menu{animation:none;transition:none}}
+
+/* ---------- تصحيحات التخطيط والتجانس ---------- */
+#appShell{width:100%;flex:1 1 100%}
+#appMain{width:100%}
+#topbar{background:rgba(236,238,241,.82);backdrop-filter:blur(10px);border-radius:0 0 22px 22px;padding:10px 12px}
+#appShell #logoutBtn{display:none!important}
+#dashboardSection .action-grid button{background:#fff!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)!important;font-weight:600!important;transition:background .2s,transform .2s!important}
+#dashboardSection .action-grid button:hover{background:var(--accent-l)!important;color:var(--accent)!important;transform:translateY(-3px);filter:none}
+.avatar{color:var(--accent)}
+
+/* ---------- إزالة قيد عرض الحاوية الأصلية (700px) داخل لوحة التحكم ---------- */
+body.in-app .container{max-width:none!important}
+body.in-app{display:block!important}
+#topbar{border-radius:20px;margin-bottom:8px}
+@media (min-width:900px){#appBody{margin-left:108px;margin-right:0}}
+
+/* ---------- رسائل الإدارة ---------- */
+.msg-card{background:#fff;border-radius:24px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow);border-inline-start:6px solid var(--accent);animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.msg-h{font-weight:700;color:var(--accent);margin-bottom:4px}
+.msg-card p{margin:0 0 12px;line-height:1.8;font-size:15px;white-space:pre-wrap}
+.msg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.msg-foot small{color:var(--muted)}.msg-foot button{min-height:42px!important;padding:0 18px}
+.nv .ic.has-dot{position:relative}.nv .ic.has-dot::after{content:"";position:absolute;top:5px;inset-inline-start:5px;width:10px;height:10px;border-radius:50%;background:#ff5a5f;box-shadow:0 0 0 2px #111114}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- تسجيل الدخول -->
+        <div id="normalLoginSection" class="card-box">
+            <div class="camp-brand"><h1>⛺ مخيم الأصدقاء الجلاء</h1><p>بوابة الخدمات الإلكترونية</p></div>
+            <h2 style="color:#1e293b;">تسجيل الدخول</h2>
+            <form id="normalLoginForm">
+                <div class="input-group"><label>رقم هوية رب الأسرة</label><input type="text" id="normalId" required inputmode="numeric" autocomplete="username"></div>
+                <div class="input-group"><label>كلمة المرور</label><input type="password" id="normalPassword" required autocomplete="current-password"></div>
+                <div class="form-err" id="loginErr" role="alert"></div>
+                <button type="submit" class="btn-primary" id="loginBtn">تسجيل الدخول</button>
+            </form>
+            <span class="nav-link" onclick="switchView('firstLogin')">عائلة جديدة؟ (تفعيل الحساب لأول مرة)</span><br>
+            <span class="nav-link" onclick="openHelp()">❓ نسيت كلمة المرور أو تحتاج مساعدة؟</span>
+            <div class="contact-slot"></div>
+        </div>
+
+        <!-- تفعيل الحساب لأول مرة -->
+        <div id="firstLoginSection" class="card-box hidden">
+            <div class="camp-brand"><h1>⛺ مخيم الأصدقاء الجلاء</h1></div>
+            <h2 style="color:#1e293b;">🔐 تفعيل الحساب لأول مرة</h2>
+            <p style="color: #64748b; font-size: 13px; margin-bottom: 20px;">أدخل رقم الهوية وسنسألك سؤالين من بياناتك المسجلة للتحقق من هويتك</p>
+            <form id="firstLoginForm">
+                <div class="input-group"><label>رقم هوية رب الأسرة</label><input type="text" id="firstId" required inputmode="numeric" autocomplete="off"></div>
+                <div id="questionsBox"></div>
+                <button type="submit" class="btn-primary" id="firstBtn">متابعة</button>
+            </form>
+            <span class="nav-link" onclick="switchView('normalLogin')">العودة لتسجيل الدخول</span>
+        </div>
+
+        <!-- تعيين كلمة المرور -->
+        <div id="setPasswordSection" class="card-box hidden">
+            <h2 style="color:#10b981;">🔐 تعيين كلمة مرور جديدة</h2>
+            <p style="color: #64748b; font-size: 13px; margin-bottom: 20px;">اختر كلمة مرور قوية (8 أحرف على الأقل، حروف وأرقام).</p>
+            <form id="setPasswordForm">
+                <div class="input-group"><label>كلمة المرور الجديدة</label><input type="password" id="newPassword" required autocomplete="new-password"></div>
+                <input type="hidden" id="tempId">
+                <button type="submit" class="btn-success">حفظ والدخول للوحة</button>
+            </form>
+        </div>
+
+        <!-- اللوحة الرئيسية للعائلة -->
+        <div id="dashboardSection" class="hidden">
+            <div class="dashboard-header">
+                <h3 style="margin:0; color:#2563eb;">أهلاً بك، <span id="dashName"></span></h3>
+                <button id="logoutBtn" class="btn-danger">خروج</button>
+            </div>
+
+            <div id="noticeBox"></div>
+            <!-- عرض آخر مساعدة مستلمة -->
+            <div id="lastAidBanner" class="aid-banner">
+                <h4>📦 آخر مساعدة تم استلامها</h4>
+                <p id="aidDetailsText">جاري فحص الكشوفات...</p>
+            </div>
+
+            <!-- معلومات الأسرة -->
+            <div class="card" style="border-top-color: #f59e0b;">
+                <h3 style="color: #d97706; margin-bottom: 10px;">📋 ملخص بيانات الأسرة</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <p><strong>رقم الهوية:</strong> <span id="dashId"></span></p>
+                    <p><strong>القاطع:</strong> <span id="dashSector"></span></p>
+                    <p><strong>عدد الأفراد:</strong> <span id="dashMembers"></span></p>
+                    <p><strong>المسكن:</strong> <span id="dashHousing"></span></p>
+                    <p><strong>المهنة:</strong> <span id="dashJob"></span></p>
+                    <p><strong>الحالة:</strong> <span id="dashStatus"></span></p>
+                    <p><strong>تاريخ الميلاد:</strong> <span id="dashDob"></span></p>
+                    <p id="dashW1Row" class="hidden"><strong>الزوجة الأولى:</strong> <span id="dashW1"></span></p>
+                    <p id="dashW2Row" class="hidden"><strong>الزوجة الثانية:</strong> <span id="dashW2"></span></p>
+                </div>
+                <button class="btn-warning" onclick="openEditForm()" style="margin-top: 15px;">✏️ تحديث الاستبيان وبيانات الأسرة</button>
+            </div>
+
+            <!-- الأطفال المسجلين -->
+            <div class="card" style="border-top-color: #10b981;">
+                <h3 style="color: #059669; margin-bottom: 10px;">👶 الأطفال المسجلون في المخيم</h3>
+                <div style="overflow-x: auto;">
+                    <table id="dashChildrenTable">
+                        <thead><tr><th>اسم الطفل</th><th>الهوية</th><th>تاريخ الميلاد</th><th>العمر</th><th>الجنس</th><th>ملاحظات</th><th>تعديل</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- الأيتام والمصابين -->
+            <div class="card" style="border-top-color: #8b5cf6;">
+                <h3 style="color: #7c3aed; margin-bottom: 10px;">🛡️ الأيتام والمصابون المسجلون</h3>
+                <p><strong>الأيتام:</strong> <span id="dashOrphans">-</span></p>
+                <p><strong>المصابون:</strong> <span id="dashInjured">-</span></p>
+            </div>
+
+            <!-- سجل المساعدات -->
+            <div class="card" style="border-top-color: #3b82f6;">
+                <h3 style="color: #2563eb; margin-bottom: 10px;">📋 سجل كل المساعدات المستلمة</h3>
+                <div style="overflow-x: auto;">
+                    <table id="dashAidsTable">
+                        <thead>
+                            <tr><th>نوع المساعدة</th><th>الكمية</th><th>ملاحظات</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- طلباتي -->
+            <div class="card" style="border-top-color: #0ea5e9;">
+                <h3 style="color: #0369a1; margin-bottom: 10px;">🧾 طلباتي وحالتها</h3>
+                <div style="overflow-x: auto;">
+                    <table id="myReqsTable">
+                        <thead><tr><th>نوع الطلب</th><th>التاريخ</th><th>الحالة</th><th>ملاحظة الإدارة</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p class="sub-muted">تظهر هنا حالة طلباتك بعد أن تستلمها الإدارة وتراجعها.</p>
+            </div>
+
+            <!-- أزرار الإضافة والشكاوى -->
+            <div class="card" style="border-top-color: #10b981;">
+                <h3 style="color: #059669; margin-bottom: 10px;">➕ الطلبات والإضافات</h3>
+                <div class="action-grid">
+                    <button class="btn-success" onclick="switchView('addChild')">👶 إضافة طفل</button>
+                    <button class="btn-primary" onclick="switchView('addChronic')">💊 إضافة مريض</button>
+                    <button class="btn-danger" onclick="switchView('addInjured')">🩹 تسجيل إصابة</button>
+                    <button class="btn-purple" onclick="switchView('addComplaint')">📝 تقديم شكوى أو طلب</button>
+                    <button class="btn-warning" onclick="switchView('changePwd')">🔒 تغيير كلمة المرور</button>
+                    <button class="btn-purple" onclick="printCard()">🖨 طباعة بطاقة العائلة</button>
+                    <button class="btn-primary" style="background:#0f766e" onclick="openHelp()">💬 تواصل مع الإدارة / مساعدة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- نماذج التحديث والتعديل -->
+        <div id="editDataSection" class="card-box hidden">
+            <h2 style="color: #f59e0b; margin-bottom: 10px;">✏️ تحديث استبيان الأسرة</h2>
+            <div class="lock-note">🔒 يمكنك تعديل جميع البيانات ما عدا <b>القاطع</b> و<b>الاسم</b> و<b>رقم الهوية</b> (حقول مقفلة). لتصحيحها تواصل مع الإدارة. تصل تعديلاتك للإدارة للمراجعة قبل اعتمادها.</div>
+            <form id="editFamilyForm">
+                <div class="form-grid">
+                    <h3 class="section-title">البيانات الأساسية</h3>
+                    <div class="input-group">
+                        <label>القاطع</label>
+                        <input type="text" id="edit_sector" readonly class="locked">
+                    </div>
+                    <div class="input-group"><label>الاسم رباعي 🔒</label><input type="text" id="edit_name" readonly class="locked"></div>
+                    <div class="input-group"><label>رقم الهوية 🔒</label><input type="text" id="edit_id" readonly class="locked"></div>
+                    <div class="input-group"><label>الجنس</label><input type="text" id="edit_gender" list="dl_gender"></div>
+                    <div class="input-group"><label>تاريخ الميلاد</label><input type="text" id="edit_dob"></div>
+                    <div class="input-group"><label>رقم الجوال الأساسي</label><input type="text" id="edit_phone1"></div>
+                    <div class="input-group"><label>رقم الجوال الثاني</label><input type="text" id="edit_phone2"></div>
+                    <div class="input-group"><label>الحالة الاجتماعية</label><input type="text" id="edit_marital" list="dl_marital"></div>
+                    
+                    <h3 class="section-title">بيانات الزوجات</h3>
+                    <div class="input-group"><label>اسم الزوجة الأولى</label><input type="text" id="edit_wife1_name"></div>
+                    <div class="input-group"><label>هوية الزوجة الأولى</label><input type="text" id="edit_wife1_id"></div>
+                    <div class="input-group"><label>تاريخ ميلاد الزوجة الأولى</label><input type="text" id="edit_wife1_dob"></div>
+                    
+                    <div class="input-group"><label>اسم الزوجة الثانية</label><input type="text" id="edit_wife2_name"></div>
+                    <div class="input-group"><label>هوية الزوجة الثانية</label><input type="text" id="edit_wife2_id"></div>
+                    <div class="input-group"><label>تاريخ ميلاد الزوجة الثانية</label><input type="text" id="edit_wife2_dob"></div>
+
+                    <h3 class="section-title">التقسيمات العمرية (أعداد)</h3>
+                    <div class="input-group"><label>(يوم - سنتين) ذكر</label><input type="number" id="edit_a_15" min="0"></div>
+                    <div class="input-group"><label>(يوم - سنتين) أنثى</label><input type="number" id="edit_a_16" min="0"></div>
+                    <div class="input-group"><label>(3 - 6 سنوات) ذكر</label><input type="number" id="edit_a_17" min="0"></div>
+                    <div class="input-group"><label>(3 - 6 سنوات) أنثى</label><input type="number" id="edit_a_18" min="0"></div>
+                    <div class="input-group"><label>(7 - 12 سنة) ذكر</label><input type="number" id="edit_a_19" min="0"></div>
+                    <div class="input-group"><label>(7 - 12 سنة) أنثى</label><input type="number" id="edit_a_20" min="0"></div>
+                    <div class="input-group"><label>(13 - 17 سنة) ذكر</label><input type="number" id="edit_a_21" min="0"></div>
+                    <div class="input-group"><label>(13 - 17 سنة) أنثى</label><input type="number" id="edit_a_22" min="0"></div>
+                    <div class="input-group"><label>(18 - 60 سنة) ذكر</label><input type="number" id="edit_a_23" min="0"></div>
+                    <div class="input-group"><label>(18 - 60 سنة) أنثى</label><input type="number" id="edit_a_24" min="0"></div>
+                    <div class="input-group"><label>(فوق 60 سنة) ذكر</label><input type="number" id="edit_a_25" min="0"></div>
+                    <div class="input-group"><label>(فوق 60 سنة) أنثى</label><input type="number" id="edit_a_26" min="0"></div>
+                    <div class="input-group"><label>العدد الكلي للأفراد</label><input type="number" id="edit_members" min="1" required></div>
+                    
+                    <h3 class="section-title">بيانات السكن والحالة</h3>
+                    <div class="input-group"><label>المحافظة الأصلية</label><input type="text" id="edit_orig_gov"></div>
+                    <div class="input-group"><label>عنوان السكن الأصلي</label><input type="text" id="edit_orig_addr"></div>
+                    <div class="input-group"><label>المحافظة الحالية</label><input type="text" id="edit_curr_gov"></div>
+                    <div class="input-group"><label>عنوان السكن الحالي</label><input type="text" id="edit_curr_addr"></div>
+                    <div class="input-group">
+                        <label>نوع المسكن</label>
+                        <select id="edit_housing">
+                            <option value="">-- اختر المسكن --</option>
+                            <option value="خيمة">خيمة</option>
+                            <option value="غرفة">غرفة</option>
+                            <option value="مركز إيواء">مركز إيواء</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>الحالة</label>
+                        <select id="edit_status">
+                            <option value="">-- اختر الحالة --</option>
+                            <option value="نازح">نازح</option>
+                            <option value="مقيم">مقيم</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>المهنة</label>
+                        <select id="edit_job">
+                            <option value="">-- اختر المهنة --</option>
+                            <option value="موظف حكومي">موظف حكومي</option>
+                            <option value="عاطل عن العمل">عاطل عن العمل</option>
+                            <option value="عامل دخل محدود">عامل دخل محدود</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>نوع الضرر</label>
+                        <select id="edit_damage">
+                            <option value="">-- اختر الضرر --</option>
+                            <option value="هدم كلي">هدم كلي</option>
+                            <option value="جزئي">جزئي</option>
+                        </select>
+                    </div>
+                    
+                    <h3 class="section-title">الرعاية الصحية</h3>
+                    <div class="input-group"><label>هل تعيل الأسرة امرأة؟</label><input type="text" id="edit_woman_sup" placeholder="نعم / لا" list="dl_yn"></div>
+                    <div class="input-group"><label>يوجد امرأة حامل أو مرضعة؟</label><input type="text" id="edit_preg_nurse" placeholder="نعم / لا" list="dl_yn"></div>
+                    <div class="input-group"><label>ذوو الإعاقة (إن وجدوا)</label><input type="text" id="edit_disab" placeholder="اكتب التفاصيل أو اتركه فارغاً"></div>
+                    <div class="input-group"><label>أمراض مزمنة في الأسرة</label><input type="text" id="edit_chronic_txt" placeholder="اكتب التفاصيل أو اتركه فارغاً"></div>
+                </div>
+                <button type="submit" class="btn-warning" style="margin-top:20px;">إرسال طلب التحديث للإدارة</button>
+                <button type="button" class="btn-danger" style="margin-top:10px; width:100%;" onclick="switchView('dashboard')">إلغاء والعودة</button>
+            </form>
+        </div>
+
+        <div id="editChildSection" class="card-box hidden">
+            <h2 style="color: #f59e0b; margin-bottom: 15px;">✏ طلب تعديل بيانات طفل</h2>
+            <form id="editChildForm">
+                <div class="form-grid">
+                    <div class="input-group"><label>اسم الطفل رباعي</label><input type="text" id="ec_name" required></div>
+                    <div class="input-group"><label>رقم هوية الطفل (يمكنك تصحيحه)</label><input type="text" id="ec_id" inputmode="numeric" placeholder="اتركه كما هو إن لم يتغير"></div>
+                    <div class="input-group"><label>تاريخ الميلاد</label><input type="text" id="ec_dob" required></div>
+                    <div class="input-group"><label>الجنس</label><select id="ec_gender"><option>ذكر</option><option>أنثى</option></select></div>
+                    <div class="input-group" style="grid-column: 1 / -1;"><label>ملاحظات (مستلزمات الحليب والحفاظات)</label><input type="text" id="ec_notes"></div>
+                </div>
+                <button type="submit" class="btn-warning">إرسال طلب التعديل للإدارة</button>
+                <button type="button" class="btn-danger" style="margin-top:10px; width:100%;" onclick="switchView('dashboard')">إلغاء</button>
+            </form>
+        </div>
+
+        <div id="changePwdSection" class="card-box hidden">
+            <h2 style="color:#f59e0b;margin-bottom:15px;">🔒 تغيير كلمة المرور</h2>
+            <form id="changePwdForm">
+                <div class="input-group"><label>كلمة المرور الحالية</label><input type="password" id="curPwd" required autocomplete="current-password"></div>
+                <div class="input-group"><label>كلمة المرور الجديدة (8 أحرف على الأقل، حروف وأرقام)</label><input type="password" id="newPwd2" required autocomplete="new-password"></div>
+                <button type="submit" class="btn-warning">حفظ كلمة المرور الجديدة</button>
+                <button type="button" class="btn-danger" style="margin-top:10px;width:100%;" onclick="switchView('dashboard')">رجوع</button>
+            </form>
+        </div>
+
+        <div id="addChildSection" class="card-box hidden">
+            <h2 style="color: #10b981; margin-bottom: 15px;">👶 إضافة طفل جديد للكشف</h2>
+            <form id="addChildForm">
+                <div class="form-grid">
+                    <div class="input-group"><label>اسم الطفل رباعي</label><input type="text" id="c_name" required></div>
+                    <div class="input-group"><label>رقم هوية الطفل</label><input type="text" id="c_id"></div>
+                    <div class="input-group"><label>تاريخ الميلاد</label><input type="text" id="c_dob" required placeholder="يوم/شهر/سنة مثال 12/05/2018"></div>
+                    <div class="input-group"><label>الجنس</label><select id="c_gender"><option>ذكر</option><option>أنثى</option></select></div>
+                    <div class="input-group"><label>الأم (من المسجلات في ملف الأسرة)</label><select id="c_mom_sel" onchange="momToggle()"></select></div>
+                    <div id="c_mom_manual" class="hidden" style="grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+                        <div class="input-group"><label>اسم الأم</label><input type="text" id="c_mom_name"></div>
+                        <div class="input-group"><label>رقم هوية الأم</label><input type="text" id="c_mom_id"></div>
+                    </div>
+                    
+                    <h3 class="section-title">مستلزمات الأطفال أقل من سنتين</h3>
+                    <div class="input-group">
+                        <label>مقاس الحفاظات (إن وجد)</label>
+                        <select id="c_diapers">
+                            <option value="">-- لا يوجد / لا يحتاج --</option>
+                            <option value="مقاس 1">مقاس 1</option>
+                            <option value="مقاس 2">مقاس 2</option>
+                            <option value="مقاس 3">مقاس 3</option>
+                            <option value="مقاس 4">مقاس 4</option>
+                            <option value="مقاس 5">مقاس 5</option>
+                            <option value="مقاس 6">مقاس 6</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>نوع / اسم الحليب الطبي (إن وجد)</label>
+                        <input type="text" id="c_milk" placeholder="مثال: بيبيلاك 1، سيميلاك...">
+                    </div>
+                </div>
+                <button type="submit" class="btn-success">إضافة الطفل</button>
+                <button type="button" class="btn-danger" style="margin-top:10px; width:100%;" onclick="switchView('dashboard')">رجوع</button>
+            </form>
+        </div>
+
+        <div id="addChronicSection" class="card-box hidden">
+            <h2 style="color: #2563eb; margin-bottom: 15px;">💊 إضافة مريض مزمن للكشف</h2>
+            <form id="addChronicForm">
+                <div class="form-grid">
+                    <div class="input-group"><label>اسم المريض رباعي</label><input type="text" id="ch_name" required></div>
+                    <div class="input-group"><label>رقم الهوية</label><input type="text" id="ch_id" required></div>
+                    <div class="input-group"><label>تاريخ الميلاد</label><input type="text" id="ch_dob"></div>
+                    <div class="input-group"><label>الجنس</label><select id="ch_gender"><option>ذكر</option><option>أنثى</option></select></div>
+                    <div class="input-group"><label>نوع المرض المزمن</label><input type="text" id="ch_type" required></div>
+                    <div class="input-group"><label>الأدوية المطلوبة / ملاحظات</label><input type="text" id="ch_notes"></div>
+                </div>
+                <button type="submit" class="btn-primary">إضافة المريض</button>
+                <button type="button" class="btn-danger" style="margin-top:10px; width:100%;" onclick="switchView('dashboard')">رجوع</button>
+            </form>
+        </div>
+
+        <div id="addInjuredSection" class="card-box hidden">
+            <h2 style="color: #ef4444; margin-bottom: 15px;">🩹 تسجيل حالة إصابة</h2>
+            <form id="addInjuredForm">
+                <div class="form-grid">
+                    <div class="input-group"><label>اسم المصاب رباعي</label><input type="text" id="i_name" required></div>
+                    <div class="input-group"><label>رقم الهوية</label><input type="text" id="i_id" required></div>
+                    <div class="input-group"><label>تاريخ الميلاد</label><input type="text" id="i_dob"></div>
+                    <div class="input-group"><label>نوع ومكان الإصابة</label><input type="text" id="i_type" required></div>
+                    <div class="input-group" style="grid-column: 1 / -1;"><label>ملاحظات وحالة الإصابة الحالية</label><input type="text" id="i_notes"></div>
+                </div>
+                <button type="submit" class="btn-danger" style="width:100%; font-size:15px; padding:12px;">تسجيل الإصابة</button>
+                <button type="button" class="btn-warning" style="margin-top:10px; width:100%;" onclick="switchView('dashboard')">رجوع</button>
+            </form>
+        </div>
+
+        <div id="addComplaintSection" class="card-box hidden">
+            <h2 style="color: #8b5cf6; margin-bottom: 15px;">📝 تقديم شكوى أو طلب للإدارة</h2>
+            <form id="addComplaintForm">
+                <div class="input-group"><label>نوع الطلب</label><select id="comp_cat"><option>طلب مساعدة</option><option>شكوى توزيع</option><option>تصحيح بيانات</option><option>استفسار</option><option>أخرى</option></select></div>
+                <div class="input-group"><label>موضوع الشكوى / الطلب</label><input type="text" id="comp_subject" required placeholder="مثال: طلب خيمة، مشكلة في التوزيع..."></div>
+                <div class="input-group"><label>التفاصيل بالكامل</label><textarea id="comp_details" required style="width: 100%; height: 100px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="اكتب تفاصيل طلبك هنا..."></textarea></div>
+                <button type="submit" class="btn-purple">إرسال الطلب</button>
+                <button type="button" class="btn-danger" style="margin-top:10px; width:100%;" onclick="switchView('dashboard')">رجوع</button>
+            </form>
+        </div>
+
+    <div id="helpSection" class="card-box hidden" style="text-align:right">
+            <h2 style="color:#0f766e;margin-bottom:10px;">💬 المساعدة والتواصل</h2>
+            <div class="contact-slot"></div>
+            <h3 class="section-title">الأسئلة الشائعة</h3>
+            <details class="faq"><summary>كيف أفعّل حسابي لأول مرة؟</summary><p>اضغط «عائلة جديدة؟» وأدخل رقم هوية رب الأسرة، ثم أجب عن سؤالين من بياناتك المسجلة لدى الإدارة، وبعدها اختر كلمة مرور (8 أحرف على الأقل، حروف وأرقام).</p></details>
+            <details class="faq"><summary>نسيت كلمة المرور، ماذا أفعل؟</summary><p>تواصل مع الإدارة عبر واتساب أو الاتصال في أوقات التواصل (من 12 ظهراً حتى 6 مساءً) وسيتم مساعدتك.</p></details>
+            <details class="faq"><summary>كيف أعدّل بيانات أسرتي؟</summary><p>من زر «تحديث الاستبيان وبيانات الأسرة». يمكنك تعديل كل البيانات عدا القاطع والاسم ورقم الهوية، وتصل تعديلاتك للإدارة للمراجعة قبل اعتمادها.</p></details>
+            <details class="faq"><summary>كيف أعرف حالة طلبي؟</summary><p>من قسم «طلباتي وحالتها» في الصفحة الرئيسية: قيد المراجعة، تمت الموافقة، أو مرفوض مع ذكر السبب.</p></details>
+            <details class="faq"><summary>اسمي أو رقم هويتي مسجل بشكل خاطئ</summary><p>هذه الحقول مقفلة ولا تعدّل من البوابة، تواصل مع الإدارة مباشرة لتصحيحها.</p></details>
+            <details class="faq"><summary>خصوصية بياناتي</summary><p>تُستخدم بياناتك لتنظيم توزيع المساعدات وخدمة الأسر في المخيم فقط. لا تشارك كلمة المرور مع أي شخص، ولا تعطِها حتى لمن يدّعي أنه من الإدارة.</p></details>
+            <button type="button" class="btn-danger" style="margin-top:12px;width:100%;" onclick="closeHelp()">رجوع</button>
+        </div>
+        <div class="site-foot">⛺ مخيم الأصدقاء الجلاء · بوابة الخدمات الإلكترونية · 2026</div>
+    </div>
+
+    
+    <div id="toast" role="status"></div>
+    <datalist id="dl_gender"><option value="ذكر"><option value="أنثى"></datalist>
+    <datalist id="dl_marital"><option value="متزوج"><option value="أعزب"><option value="أرمل"><option value="مطلق"></datalist>
+    <datalist id="dl_yn"><option value="نعم"><option value="لا"></datalist>
+
+    <script>
+        firebase.initializeApp({apiKey:"AIzaSyDTUa5Aj2zIImIGUoMoEWkLQw3s3LoWdfI",authDomain:"aljalacamp.firebaseapp.com",databaseURL:"https://aljalacamp-default-rtdb.firebaseio.com",projectId:"aljalacamp",storageBucket:"aljalacamp.firebasestorage.app",messagingSenderId:"550486075046",appId:"1:550486075046:web:7ab2ec9bfe0807d97bf667"});
+        const auth=firebase.auth(), rdb=firebase.database();
+        auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+        
+        const toLatin=s=>String(s==null?'':s).replace(/[\u0660-\u0669]/g,c=>c.charCodeAt(0)-1632).replace(/[\u06F0-\u06F9]/g,c=>c.charCodeAt(0)-1776);
+        const digitsOf=s=>toLatin(s).replace(/\D/g,'');
+        const safeKey=s=>String(s==null?'':s).replace(/[.#$\[\]\/\s]/g,'');
+        const dobNorm=s=>{s=toLatin(s).trim();let m=s.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);if(m)return m[1].padStart(2,'0')+m[2].padStart(2,'0')+m[3];m=s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);return m?m[3].padStart(2,'0')+m[2].padStart(2,'0')+m[1]:'';};
+        
+        const NORM={
+            members:v=>{const n=parseInt(toLatin(v),10);return isNaN(n)||n<1?'':String(n);},
+            phone:v=>{const d=digitsOf(v);return d.length>=7?d.slice(-9):'';},
+            wife1:v=>{const d=digitsOf(v);return d.length>=5?d:'';},
+            wife2:v=>{const d=digitsOf(v);return d.length>=5?d:'';},
+            dob:v=>dobNorm(v)
+        };
+        const QTEXT={members:'كم عدد أفراد أسرتك الكلي؟',phone:'ما رقم جوالك المسجل لدى الإدارة؟',wife1:'ما رقم هوية زوجتك (الأولى)؟',wife2:'ما رقم هوية زوجتك الثانية؟',dob:'ما تاريخ ميلادك؟ (يوم/شهر/سنة، مثال 12/05/1980)'};
+        const strongPw=p=>p.length>=8&&/[A-Za-z\u0600-\u06FF]/.test(p)&&/\d/.test(p);
+        let pending=null, qs=null;
+        const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const emailOf=id=>safeKey(digitsOf(id))+'@camp.local';
+        let portalNotes=[], portalReqs=[], vaultKey='', sentLocal=[], helpFrom='normalLogin';
+        let currentFamilyRow=null, portalAids=[], portalChildren=[], portalOrphans=[], portalInjured=[], currentId='', fails=0, lockedUntil=0, idleT;
+
+
+        // عرض تاريخ الميلاد بصيغة يوم/شهر/سنة بدون أصفار زائدة (مثال 20/1/2026) — لا يغيّر القيمة المخزنة
+        function fmtDob(value){
+            if(value === null || value === undefined || value === '') return '';
+            const s = toLatin(String(value)).trim();
+            const out = (d,m,y) => (+d) + '/' + (+m) + '/' + y;
+            if(/^\d+(?:\.\d+)?$/.test(s)){
+                const n = Number(s);
+                if(n >= 20000 && n <= 80000){
+                    const d = new Date(Date.UTC(1899,11,30) + Math.round(n * 86400000));
+                    return out(d.getUTCDate(), d.getUTCMonth()+1, d.getUTCFullYear());
+                }
+                return s;
+            }
+            let m = s.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D.*)?$/);
+            if(m) return out(m[3], m[2], m[1]);
+            m = s.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/);
+            if(m) return out(m[1], m[2], m[3]);
+            return s;
+        }
+        function displayBirthDate(value){ return fmtDob(value) || '-'; }
+
+        function switchView(viewId){
+            document.querySelectorAll('.card-box, #dashboardSection').forEach(el=>el.classList.add('hidden'));
+            {const el=document.getElementById(viewId+'Section');el.classList.remove('hidden','view-enter');void el.offsetWidth;el.classList.add('view-enter');}
+            if(viewId==='addChild') prepChildForm();
+            window.scrollTo(0,0);
+        }
+
+        function saveDB(key,data){
+            if(!currentId) return;
+            const item={type:key,date:new Date().toISOString(),payload:data[data.length-1]};
+            rdb.ref('inbox/'+currentId).push(JSON.parse(JSON.stringify(item,(k,v)=>v===undefined?'':v)))
+               .catch(()=>notify('❌ تعذر إرسال الطلب، حاول لاحقاً'));
+        }
+        let idleW; function resetIdle(){ clearTimeout(idleT); clearTimeout(idleW); if(currentId){ idleW=setTimeout(()=>notify('⚠️ ستنتهي جلستك خلال دقيقة لعدم النشاط. المس الشاشة للاستمرار.'),9*60*1000); idleT=setTimeout(()=>{auth.signOut().then(()=>location.reload());},10*60*1000); } }
+        ['click','keydown','touchstart','pointerdown','scroll'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true,capture:true}));
+
+        document.getElementById('normalLoginForm').addEventListener('submit',function(e){
+            e.preventDefault();
+            const btn=document.getElementById('loginBtn'), err=document.getElementById('loginErr');
+            const showErr=m=>{err.textContent=m;err.classList.remove('show');void err.offsetWidth;err.classList.add('show');};
+            err.classList.remove('show');
+            if(Date.now()<lockedUntil){showErr('⏳ محاولات كثيرة، انتظر دقيقة ثم أعد المحاولة.');return;}
+            const id=document.getElementById('normalId').value.trim(), pass=document.getElementById('normalPassword').value;
+            if(!digitsOf(id)){showErr('اكتب رقم هوية رب الأسرة (أرقاماً).');return;}
+            btn.classList.add('is-loading'); btn.disabled=true;
+            auth.signInWithEmailAndPassword(emailOf(id),pass).then(()=>loadPortal(id)).catch(ex=>{
+                const c=(ex&&ex.code)||'';
+                if(c==='auth/network-request-failed'){showErr('تعذر الاتصال بالإنترنت. تحقق من الشبكة ثم حاول مجدداً.');return;}
+                if(c==='auth/too-many-requests'){showErr('محاولات كثيرة من هذا الجهاز. انتظر قليلاً ثم أعد المحاولة.');return;}
+                if(++fails>=5){lockedUntil=Date.now()+60000;fails=0;}
+                showErr('رقم الهوية أو كلمة المرور غير صحيحة.');
+            }).finally(()=>{btn.classList.remove('is-loading');btn.disabled=false;});
+        });
+
+        document.getElementById('firstLoginForm').addEventListener('submit',function(e){
+            e.preventDefault();
+            const idEl=document.getElementById('firstId'), box=document.getElementById('questionsBox'), btn=document.getElementById('firstBtn');
+            if(!qs){
+                const id=safeKey(digitsOf(idEl.value.trim())); if(!id) return;
+                btn.classList.add('is-loading'); rdb.ref('qmeta/'+id).once('value').finally(()=>btn.classList.remove('is-loading')).then(sn=>{
+                    let keys=sn.val(); keys=Array.isArray(keys)?keys.filter(k=>QTEXT[k]):[];
+                    if(keys.length<2){notify('❌ لا يمكن التفعيل الذاتي لهذه الهوية. تواصل مع الإدارة.');return;}
+                    for(let i=keys.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[keys[i],keys[j]]=[keys[j],keys[i]];}
+                    qs=keys.slice(0,2); idEl.readOnly=true; box.innerHTML='';
+                    qs.forEach((k,i)=>{
+                        const g=document.createElement('div'); g.className='input-group';
+                        const l=document.createElement('label'); l.textContent=QTEXT[k];
+                        const inp=document.createElement('input'); inp.type='text'; inp.id='q_'+i; inp.required=true; inp.autocomplete='off'; if(k==='members') inp.inputMode='numeric';
+                        g.appendChild(l); g.appendChild(inp); box.appendChild(g);
+                    });
+                    btn.textContent='تحقق من البيانات';
+                }).catch(()=>notify('❌ تعذر الاتصال، حاول لاحقاً.'));
+                return;
+            }
+            const id=safeKey(digitsOf(idEl.value.trim()));
+            const ans=qs.map((k,i)=>NORM[k](document.getElementById('q_'+i).value));
+            if(ans.some(v=>!v)){notify('أدخل إجابات صحيحة للسؤالين.');return;}
+            pending={id:id,k1:qs[0],v1:ans[0],k2:qs[1],v2:ans[1]};
+            document.getElementById('tempId').value=id; switchView('setPassword');
+        });
+
+        document.getElementById('setPasswordForm').addEventListener('submit',function(e){
+            e.preventDefault();
+            let id=document.getElementById('tempId').value, pass=document.getElementById('newPassword').value;
+            if(!pending||pending.id!==id){switchView('firstLogin');return;}
+            if(!strongPw(pass)){notify('كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي حروفاً وأرقاماً.');return;}
+            auth.createUserWithEmailAndPassword(emailOf(id),pass)
+              .then(c=>rdb.ref('claims/'+c.user.uid).set(pending))
+              .then(()=>{pending=null;qs=null;return loadPortal(id);})
+              .then(()=>saveVault(id,pass).catch(e=>console.warn('vault skipped',e&&e.code)))
+              .catch(async err=>{
+                  console.error('activation error',err);
+                  const code=err&&err.code?err.code:'';
+                  if(code==='auth/email-already-in-use'){
+                      alert('⚠️ هذا الحساب مفعّل مسبقاً. سجّل الدخول من صفحة الدخول.\nإذا لم تفعّله من قبل أو نسيت كلمة المرور، تواصل مع الإدارة وقل لهم: «إعادة تفعيل الحساب».');
+                  }else{
+                      try{ if(auth.currentUser) await auth.currentUser.delete(); }catch(e){ try{ await auth.currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(emailOf(id),pass)); await auth.currentUser.delete(); }catch(e2){ try{await auth.signOut();}catch(_){} } }
+                      alert('❌ تعذر التفعيل: '+(code||err.message||'خطأ غير معروف'));
+                  }
+                  pending=null;qs=null;location.reload();
+              });
+        });
+
+        document.getElementById('changePwdForm').addEventListener('submit',function(e){
+            e.preventDefault();
+            const form=e.target, cur=document.getElementById('curPwd').value, nw=document.getElementById('newPwd2').value, u=auth.currentUser;
+            if(!u||!currentId) return;
+            if(!strongPw(nw)){notify('كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل وتحتوي حروفاً وأرقاماً.');return;}
+            if(nw===cur){notify('كلمة المرور الجديدة يجب أن تختلف عن الحالية.');return;}
+            const cleanKey=safeKey(digitsOf(currentId));
+            u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur))
+              .then(()=>u.updatePassword(nw).then(()=>saveVault(cleanKey,nw).then(()=>true).catch(err=>{console.error('vault',err);return false;})))
+              .then(vaultOk=>{
+                  notify('✅ تم تغيير كلمة المرور بنجاح.');
+                  form.reset();switchView('dashboard');
+              })
+              .catch(err=>{
+                  const c=err&&err.code||'';
+                  if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials') notify('❌ كلمة المرور الحالية غير صحيحة.');
+                  else notify('❌ تعذر تغيير كلمة المرور: '+(c||err.message));
+              });
+        });
+
+        function saveVault(key,pw){
+            return encVault(pw).then(v=>{ if(!v) return; return rdb.ref('pwvault/'+key).set(v); });
+        }
+        function syncVault(){ /* لم يعد يتم تخزين كلمة المرور كنص صريح */ }
+
+        function loadPortal(id){
+            currentId=safeKey(digitsOf(id));
+            return rdb.ref('portal/'+currentId).once('value').then(s=>{
+                const v=s.val();
+                if(!v){notify('لا توجد بيانات لهذه الهوية بعد، راجع الإدارة.');auth.signOut();currentId='';return;}
+                currentFamilyRow=Array.from(v.row||[]); window.famCode=v.code||''; 
+                portalAids=Object.values(v.aids||{});
+                portalChildren=Object.values(v.children||{});
+                portalOrphans=Object.values(v.orphans||{});
+                portalInjured=Object.values(v.injured||{});
+                portalNotes=Object.values(v.notes||{}); portalMsgs=Object.values(v.msgs||{});
+                portalReqs=Object.values(v.reqs||{});
+                vaultKey=v.vk||'';
+                currentTab='home'; loadDashboard(); resetIdle();
+            }).catch(()=>{notify('❌ لا تملك صلاحية الدخول.');auth.signOut();currentId='';});
+        }
+
+        function loadDashboard(){
+            if(!currentFamilyRow) return;
+            const T=(id,v)=>document.getElementById(id).textContent=v||'';
+            T('dashName',currentFamilyRow[1]);T('dashSector',currentFamilyRow[0]);T('dashId',currentFamilyRow[2]);
+            T('dashMembers',currentFamilyRow[26]);T('dashHousing',currentFamilyRow[31]);T('dashJob',currentFamilyRow[33]);T('dashStatus',currentFamilyRow[32]);
+            T('dashDob', displayBirthDate(currentFamilyRow[4]));
+            [[8,10,'dashW1'],[11,13,'dashW2']].forEach(w=>{
+                const nm=currentFamilyRow[w[0]], has=!!(nm&&String(nm).trim());
+                document.getElementById(w[2]+'Row').classList.toggle('hidden',!has);
+                T(w[2], has ? nm + ' — تاريخ الميلاد: ' + displayBirthDate(currentFamilyRow[w[1]]) : '');
+            });
+            
+            // الأيتام والمصابين
+            T('dashOrphans', portalOrphans.length ? portalOrphans.map(o=>o[0]).join(', ') : 'لا يوجد أيتام مسجلين');
+            T('dashInjured', portalInjured.length ? portalInjured.map(i=>i[0] + ' (' + i[3] + ')').join(', ') : 'لا يوجد إصابات مسجلة');
+
+            // جدول الأطفال مع زر التعديل
+            const ct=document.querySelector('#dashChildrenTable tbody'); ct.innerHTML='';
+            if(!portalChildren.length){const tr=ct.insertRow();const td=tr.insertCell();td.colSpan=7;td.style.textAlign='center';td.textContent='لا يوجد أطفال مسجلون في الكشوفات';}
+            portalChildren.forEach((c, index)=>{
+                const tr=ct.insertRow();
+                [c[0], c[1]||'-', displayBirthDate(c[2]), ageOf(c[2])||'-', c[3]||'-', (c[9]||'-')].forEach(v=>{tr.insertCell().textContent=v;});
+                const editTd = tr.insertCell();
+                editTd.innerHTML = `<button class="btn-warning" style="padding:4px 8px; font-size:12px; border:none; border-radius:4px; cursor:pointer;" onclick="openEditChild(${index})">تعديل</button>`;
+            });
+
+            const nm=a=>a[3]==='غير ذلك'?a[4]:a[3];
+            const banner=document.getElementById('aidDetailsText');
+            if(portalAids.length){const l=portalAids[portalAids.length-1];banner.textContent='تم استلام: '+nm(l)+' — الكمية: '+(l[5]||'-');}
+            else banner.textContent='لم يتم تسجيل استلام مساعدات حديثة في الكشوفات.';
+            
+            const tb=document.querySelector('#dashAidsTable tbody'); tb.innerHTML='';
+            if(!portalAids.length){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=3;td.style.textAlign='center';td.textContent='سجل المساعدات فارغ';}
+            portalAids.forEach(a=>{const tr=tb.insertRow();[a[3]==='غير ذلك'?'أخرى':a[3],a[5]||'-',smartNote(a[4])||'-'].forEach(v=>{tr.insertCell().textContent=v;});});
+            renderNotices(); renderMsgs(); renderMyReqs(); renderContact(); mfAll();
+            
+            switchView('dashboard');
+        }
+
+
+        /* ===== ثوابت التواصل ===== */
+        const CAMP_PHONE_INTL='972599606955', CAMP_PHONE_SHOW='00972599606955', CAMP_GROUP='https://chat.whatsapp.com/KJxAeBhippD8Draz69zz4f';
+        const FAM_LABELS=['القاطع','الاسم رباعي','رقم الهوية','الجنس','تاريخ الميلاد','رقم الجوال','رقم الجوال الثاني','الحالة الاجتماعية','اسم الزوجة الأولى','هوية الزوجة الأولى','ميلاد الزوجة الأولى','اسم الزوجة الثانية','هوية الزوجة الثانية','ميلاد الزوجة الثانية','(يوم-سنتين) ذكر','(يوم-سنتين) أنثى','(3-6 سنوات) ذكر','(3-6 سنوات) أنثى','(7-12 سنة) ذكر','(7-12 سنة) أنثى','(13-17 سنة) ذكر','(13-17 سنة) أنثى','(18-60 سنة) ذكر','(18-60 سنة) أنثى','(فوق 60) ذكر','(فوق 60) أنثى','العدد الكلي للأفراد','عنوان السكن الأصلي','المحافظة الأصلية','عنوان السكن الحالي','المحافظة الحالية','المسكن','الحالة','المهنة','نوع الضرر','ذوو الإعاقة','أمراض مزمنة','تعيل الأسرة امرأة؟','امرأة مرضعة/حامل؟','ملاحظات'];
+        const REQ_TYPES={db_edit_requests:'تعديل بيانات',db_children:'إضافة / تعديل طفل',db_chronic:'إضافة مريض مزمن',db_injured:'تسجيل إصابة',db_complaints:'شكوى / طلب'};
+        const ST_TXT={pending:'قيد المراجعة',accepted:'تمت الموافقة',rejected:'مرفوض',answered:'تم الرد',sent:'أُرسل (بانتظار استلام الإدارة)'};
+
+        function notify(msg){const t=document.getElementById('toast'),m=String(msg),bad=/^\s*[❌⛔⚠⏳]/u.test(m);t.textContent=m;t.className=/^\s*[❌⛔]/u.test(m)?'err':bad?'warn':'';void t.offsetWidth;t.classList.add('show');clearTimeout(notify._t);notify._t=setTimeout(()=>t.classList.remove('show'),bad?6000:3800);}
+
+        function inContactHours(){
+            try{const h=parseInt(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'Asia/Jerusalem'}).format(new Date()),10);return h>=12&&h<18;}
+            catch(e){const h=new Date().getHours();return h>=12&&h<18;}
+        }
+        function renderContact(){
+            const open=inContactHours();
+            const name=currentFamilyRow?currentFamilyRow[1]:'';
+            const msg='السلام عليكم، أنا '+(name||'')+(currentId?' (هوية '+currentId+')':'')+' وأحتاج مساعدة بخصوص: ';
+            const html='<h4>📞 التواصل مع الإدارة</h4>'
+              +'<div style="font-size:13px;color:#334155">أوقات التواصل: من الساعة <b>12 ظهراً</b> حتى <b>6 مساءً</b></div>'
+              +'<div style="font-size:13px;margin:6px 0"><span class="dot" style="background:'+(open?'#16a34a':'#9ca3af')+'"></span>'+(open?'متاح الآن للرد':'خارج أوقات التواصل حالياً، يمكنك ترك رسالة وسيتم الرد في أوقات الدوام')+'</div>'
+              +'<a class="a-wa" target="_blank" rel="noopener" href="https://wa.me/'+CAMP_PHONE_INTL+'?text='+encodeURIComponent(msg)+'">💬 واتساب مباشر</a>'
+              +'<a class="a-tel" href="tel:+'+CAMP_PHONE_INTL+'">📞 اتصال</a>'
+              +'<a class="a-grp" target="_blank" rel="noopener" href="'+CAMP_GROUP+'">👥 مجموعة المخيم على واتساب</a>'
+              +'<div class="sub-muted" dir="ltr" style="text-align:right">'+CAMP_PHONE_SHOW+'</div>';
+            document.querySelectorAll('.contact-slot').forEach(s=>{s.className='contact-slot contact';s.innerHTML=html;});
+        }
+        function openHelp(){helpFrom=currentId?'dashboard':'normalLogin';renderContact();switchView('help');}
+        function closeHelp(){switchView(helpFrom);}
+
+        /* ===== أدوات التحقق والعمر ===== */
+        function ageOf(s){
+            const n=dobNorm(s); if(!n) return '';
+            const d=+n.slice(0,2), m=+n.slice(2,4), y=+n.slice(4,8); const now=new Date();
+            let months=(now.getFullYear()-y)*12+(now.getMonth()+1-m); if(now.getDate()<d) months--;
+            if(months<0) return '';
+            if(months<24) return months+' شهر';
+            return Math.floor(months/12)+' سنة';
+        }
+        function checkId(elId,required){
+            const v=digitsOf(document.getElementById(elId).value);
+            if(!v) return required?(notify('رقم الهوية مطلوب.'),false):true;
+            if(v.length!==9) return confirm('رقم الهوية يجب أن يكون 9 أرقام (أدخلت '+v.length+'). هل تريد المتابعة رغم ذلك؟');
+            return true;
+        }
+        function checkDob(elId){
+            const v=document.getElementById(elId).value.trim(); if(!v) return true;
+            const n=dobNorm(v), y=n?+n.slice(4,8):0;
+            if(!n||y<1900||new Date(y,+n.slice(2,4)-1,+n.slice(0,2))>new Date()){notify('تاريخ الميلاد غير صحيح. استخدم الصيغة يوم/شهر/سنة، مثال: 12/05/2018');return false;}
+            return true;
+        }
+        const normV=(i,v)=>{v=toLatin(v==null?'':v).trim();if(i>=14&&i<=25&&v==='')v='0';if([4,10,13].includes(i))v=fmtDob(v);return v;};
+        function famDiff(oldRow,newRow){
+            const out=[];
+            for(let i=0;i<40;i++){
+                if([0,1,2,39].includes(i)) continue;
+                const a=normV(i,oldRow[i]), b=normV(i,newRow[i]);
+                if(a!==b) out.push([FAM_LABELS[i],a||'—',b||'—']);
+            }
+            return out;
+        }
+
+        /* ===== الأم / الطفل ===== */
+        function prepChildForm(){
+            const sel=document.getElementById('c_mom_sel'); if(!sel) return; sel.innerHTML='';
+            const r=currentFamilyRow||[];
+            [[8,9],[11,12]].forEach(p=>{if(r[p[0]]){const o=document.createElement('option');o.value=(r[p[1]]||'');o.textContent=r[p[0]];sel.appendChild(o);}});
+            const o=document.createElement('option');o.value='__manual';o.textContent='أخرى / إدخال يدوي';sel.appendChild(o);
+            momToggle();
+        }
+        function momToggle(){const m=document.getElementById('c_mom_sel').value==='__manual';document.getElementById('c_mom_manual').classList.toggle('hidden',!m);}
+        function momName(){const s=document.getElementById('c_mom_sel');return s.value==='__manual'?document.getElementById('c_mom_name').value:s.options[s.selectedIndex].textContent;}
+        function momId(){const s=document.getElementById('c_mom_sel');return s.value==='__manual'?document.getElementById('c_mom_id').value:s.value;}
+
+        /* ===== الإعلانات وطلباتي ===== */
+        function renderNotices(){
+            const b=document.getElementById('noticeBox'); b.innerHTML='';
+            portalNotes.slice().sort((a,c)=>(c.t||0)-(a.t||0)).forEach(n=>{
+                const d=document.createElement('div');d.className='notice';
+                const h=document.createElement('h4');h.textContent='📢 '+(n.ti||'إعلان من الإدارة');
+                const p=document.createElement('p');p.textContent=n.tx||'';p.style.cssText='font-size:14px;white-space:pre-wrap;color:#78350f';
+                d.appendChild(h);d.appendChild(p);b.appendChild(d);
+            });
+        }
+        function noteSent(label){sentLocal.unshift({ty:label,d:todayLocal()});renderMyReqs();mfAll();}
+        function renderMyReqs(){
+            const tb=document.querySelector('#myReqsTable tbody'); tb.innerHTML='';
+            const rows=[];
+            sentLocal.forEach(s=>rows.push({ty:s.ty,d:s.d,st:'sent',r:''}));
+            portalReqs.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).forEach(q=>rows.push(q));
+            if(!rows.length){const tr=tb.insertRow();const td=tr.insertCell();td.colSpan=4;td.style.textAlign='center';td.textContent='لا توجد طلبات سابقة';return;}
+            rows.forEach(q=>{
+                const tr=tb.insertRow();
+                tr.insertCell().textContent=q.ty||'-';
+                const dc=tr.insertCell();dc.textContent=q.d||'-';dc.style.direction='ltr';
+                const sc=tr.insertCell();const sp=document.createElement('span');sp.className='pill p-'+(ST_TXT[q.st]?q.st:'pending');sp.textContent=ST_TXT[q.st]||q.st||'-';sc.appendChild(sp);
+                tr.insertCell().textContent=q.r||'-';
+            });
+        }
+
+        /* ===== طباعة بطاقة العائلة ===== */
+        function printCard(){
+            if(!currentFamilyRow) return; const r=currentFamilyRow;
+            const w=window.open('','_blank'); if(!w){notify('اسمح بالنوافذ المنبثقة لطباعة البطاقة.');return;}
+            const rows=[['الاسم',r[1]],['رقم الهوية',r[2]],['تاريخ الميلاد',displayBirthDate(r[4])],...(r[8]?[['الزوجة الأولى',r[8]+' — ميلاد: '+displayBirthDate(r[10])]]:[]),...(r[11]?[['الزوجة الثانية',r[11]+' — ميلاد: '+displayBirthDate(r[13])]]:[]),['القاطع',r[0]],['عدد الأفراد',r[26]],['رقم الجوال',r[5]],['المسكن',r[31]],['الحالة',r[32]],['المهنة',r[33]]];
+            const kids=portalChildren.map(c=>'<tr><td>'+esc(c[0])+'</td><td>'+esc(c[1]||'-')+'</td><td>'+esc(displayBirthDate(c[2]))+'</td><td>'+esc(ageOf(c[2])||'-')+'</td></tr>').join('')||'<tr><td colspan="4" style="text-align:center">لا يوجد</td></tr>';
+            w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>بطاقة عائلة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:30px;color:#0f172a}h1{text-align:center;margin:0;font-size:22px}h2{text-align:center;margin:4px 0 20px;font-size:15px;color:#475569;font-weight:normal}table{width:100%;border-collapse:collapse;margin-bottom:18px}td,th{border:1px solid #94a3b8;padding:8px;font-size:14px;text-align:right}th{background:#e2e8f0}.k{width:30%;background:#f1f5f9;font-weight:bold}.f{text-align:center;color:#64748b;font-size:12px;margin-top:30px}</style></head><body>'
+              +'<h1>⛺ مخيم الأصدقاء الجلاء</h1><h2>بطاقة بيانات أسرة</h2><table>'
+              +rows.map(x=>'<tr><td class="k">'+esc(x[0])+'</td><td>'+esc(x[1]||'-')+'</td></tr>').join('')
+              +'</table><h3>الأطفال المسجلون</h3><table><tr><th>الاسم</th><th>الهوية</th><th>تاريخ الميلاد</th><th>العمر</th></tr>'+kids+'</table>'
+              +'<div class="f">طُبعت بتاريخ '+esc(new Date().toLocaleDateString('ar-EG'))+' · للتواصل مع الإدارة: '+CAMP_PHONE_SHOW+' (12 ظهراً - 6 مساءً)</div></body></html>');
+            w.document.close(); setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);
+        }
+
+        /* ===== حماية كلمات المرور: تخزين مشفّر فقط ===== */
+        const VAULT_PRE='rsa1:';
+        async function encVault(pw){
+            if(!vaultKey||!window.crypto||!crypto.subtle) return null;
+            try{
+                const k=await crypto.subtle.importKey('jwk',JSON.parse(vaultKey),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+                const c=await crypto.subtle.encrypt({name:'RSA-OAEP'},k,new TextEncoder().encode(pw));
+                return VAULT_PRE+btoa(String.fromCharCode.apply(null,new Uint8Array(c)));
+            }catch(e){return null;}
+        }
+
+        function openEditForm() {
+            if(!currentFamilyRow) return;
+            document.getElementById('edit_sector').value = currentFamilyRow[0] || '';
+            document.getElementById('edit_name').value = currentFamilyRow[1] || '';
+            document.getElementById('edit_gender').value = currentFamilyRow[3] || '';
+            document.getElementById('edit_dob').value = fmtDob(currentFamilyRow[4]);
+            document.getElementById('edit_phone1').value = currentFamilyRow[5] || '';
+            document.getElementById('edit_phone2').value = currentFamilyRow[6] || '';
+            document.getElementById('edit_marital').value = currentFamilyRow[7] || '';
+            
+            /* -- إضافة حقول الزوجات -- */
+            document.getElementById('edit_wife1_name').value = currentFamilyRow[8] || '';
+            document.getElementById('edit_wife1_id').value = currentFamilyRow[9] || '';
+            document.getElementById('edit_wife1_dob').value = fmtDob(currentFamilyRow[10]);
+            document.getElementById('edit_wife2_name').value = currentFamilyRow[11] || '';
+            document.getElementById('edit_wife2_id').value = currentFamilyRow[12] || '';
+            document.getElementById('edit_wife2_dob').value = fmtDob(currentFamilyRow[13]);
+            
+            document.getElementById('edit_a_15').value = currentFamilyRow[14] || '0';
+            document.getElementById('edit_a_16').value = currentFamilyRow[15] || '0';
+            document.getElementById('edit_a_17').value = currentFamilyRow[16] || '0';
+            document.getElementById('edit_a_18').value = currentFamilyRow[17] || '0';
+            document.getElementById('edit_a_19').value = currentFamilyRow[18] || '0';
+            document.getElementById('edit_a_20').value = currentFamilyRow[19] || '0';
+            document.getElementById('edit_a_21').value = currentFamilyRow[20] || '0';
+            document.getElementById('edit_a_22').value = currentFamilyRow[21] || '0';
+            document.getElementById('edit_a_23').value = currentFamilyRow[22] || '0';
+            document.getElementById('edit_a_24').value = currentFamilyRow[23] || '0';
+            document.getElementById('edit_a_25').value = currentFamilyRow[24] || '0';
+            document.getElementById('edit_a_26').value = currentFamilyRow[25] || '0';
+
+            document.getElementById('edit_members').value = currentFamilyRow[26] || '';
+            document.getElementById('edit_orig_addr').value = currentFamilyRow[27] || '';
+            document.getElementById('edit_orig_gov').value = currentFamilyRow[28] || '';
+            document.getElementById('edit_curr_addr').value = currentFamilyRow[29] || '';
+            document.getElementById('edit_curr_gov').value = currentFamilyRow[30] || '';
+            document.getElementById('edit_housing').value = currentFamilyRow[31] || '';
+            document.getElementById('edit_status').value = currentFamilyRow[32] || '';
+            document.getElementById('edit_job').value = currentFamilyRow[33] || '';
+            document.getElementById('edit_damage').value = currentFamilyRow[34] || '';
+            document.getElementById('edit_woman_sup').value = currentFamilyRow[37] || '';
+            document.getElementById('edit_preg_nurse').value = currentFamilyRow[38] || '';
+            document.getElementById('edit_disab').value = currentFamilyRow[35] || '';
+            document.getElementById('edit_chronic_txt').value = currentFamilyRow[36] || '';
+            document.getElementById('edit_id').value = currentFamilyRow[2] || '';
+            
+            switchView('editData');
+        }
+
+        document.getElementById('editFamilyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let updatedRow = [...currentFamilyRow];
+            updatedRow[0] = document.getElementById('edit_sector').value;
+            updatedRow[1] = document.getElementById('edit_name').value;
+            updatedRow[3] = document.getElementById('edit_gender').value;
+            updatedRow[4] = document.getElementById('edit_dob').value;
+            updatedRow[5] = document.getElementById('edit_phone1').value;
+            updatedRow[6] = document.getElementById('edit_phone2').value;
+            updatedRow[7] = document.getElementById('edit_marital').value;
+            
+            /* -- تحديث مصفوفة الطلب ببيانات الزوجات -- */
+            updatedRow[8] = document.getElementById('edit_wife1_name').value;
+            updatedRow[9] = document.getElementById('edit_wife1_id').value;
+            updatedRow[10] = document.getElementById('edit_wife1_dob').value;
+            updatedRow[11] = document.getElementById('edit_wife2_name').value;
+            updatedRow[12] = document.getElementById('edit_wife2_id').value;
+            updatedRow[13] = document.getElementById('edit_wife2_dob').value;
+            [4,10,13].forEach(i=>{const o=currentFamilyRow[i]; if(o!=null && o!=='' && dobNorm(updatedRow[i]) && dobNorm(updatedRow[i])===dobNorm(o)) updatedRow[i]=o;});
+            
+            updatedRow[14] = document.getElementById('edit_a_15').value;
+            updatedRow[15] = document.getElementById('edit_a_16').value;
+            updatedRow[16] = document.getElementById('edit_a_17').value;
+            updatedRow[17] = document.getElementById('edit_a_18').value;
+            updatedRow[18] = document.getElementById('edit_a_19').value;
+            updatedRow[19] = document.getElementById('edit_a_20').value;
+            updatedRow[20] = document.getElementById('edit_a_21').value;
+            updatedRow[21] = document.getElementById('edit_a_22').value;
+            updatedRow[22] = document.getElementById('edit_a_23').value;
+            updatedRow[23] = document.getElementById('edit_a_24').value;
+            updatedRow[24] = document.getElementById('edit_a_25').value;
+            updatedRow[25] = document.getElementById('edit_a_26').value;
+
+            updatedRow[26] = document.getElementById('edit_members').value;
+            updatedRow[27] = document.getElementById('edit_orig_addr').value;
+            updatedRow[28] = document.getElementById('edit_orig_gov').value;
+            updatedRow[29] = document.getElementById('edit_curr_addr').value;
+            updatedRow[30] = document.getElementById('edit_curr_gov').value;
+            updatedRow[31] = document.getElementById('edit_housing').value;
+            updatedRow[32] = document.getElementById('edit_status').value;
+            updatedRow[33] = document.getElementById('edit_job').value;
+            updatedRow[34] = document.getElementById('edit_damage').value;
+            updatedRow[37] = document.getElementById('edit_woman_sup').value;
+            updatedRow[38] = document.getElementById('edit_preg_nurse').value;
+            updatedRow[35] = document.getElementById('edit_disab').value;
+            updatedRow[36] = document.getElementById('edit_chronic_txt').value;
+            /* الحقول المقفلة: القاطع، الاسم، رقم الهوية (والملاحظات الداخلية للإدارة) */
+            updatedRow[0]=currentFamilyRow[0]; updatedRow[1]=currentFamilyRow[1]; updatedRow[2]=currentFamilyRow[2]; updatedRow[39]=currentFamilyRow[39]||'';
+            const chg=famDiff(currentFamilyRow,updatedRow);
+            if(!chg.length){notify('ℹ️ لم تقم بتغيير أي بيانات.');return;}
+            const ph1=digitsOf(updatedRow[5]); if(ph1&&ph1.length<9){notify('رقم الجوال غير صحيح.');return;}
+            if(!confirm('سيتم إرسال التعديلات التالية للإدارة للمراجعة:\n\n'+chg.map(c=>'• '+c[0]+': '+c[1]+'  ←  '+c[2]).join('\n'))) return;
+
+            rdb.ref('inbox/'+currentId).push({type:'db_edit_requests',date:new Date().toISOString(),payload:{id:currentFamilyRow[2],name:currentFamilyRow[1],date:todayLocal(),newData:updatedRow}})
+               .then(()=>{notify("✅ تم إرسال طلب التعديل للإدارة، تابع حالته من قسم طلباتي");noteSent('تعديل بيانات'); switchView('dashboard');})
+               .catch(()=>notify('❌ تعذر إرسال الطلب'));
+        });
+
+        document.getElementById('addComplaintForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            rdb.ref('inbox/'+currentId).push({type:'db_complaints',date:new Date().toISOString(),payload:[todayLocal(),currentFamilyRow[1],currentFamilyRow[2],currentFamilyRow[5]||'-','['+document.getElementById('comp_cat').value+'] '+document.getElementById('comp_subject').value,document.getElementById('comp_details').value]})
+               .then(()=>{notify("✅ تم إرسال طلبك للإدارة");noteSent('شكوى / طلب'); e.target.reset(); switchView('dashboard');})
+               .catch(()=>notify('❌ تعذر إرسال الشكوى'));
+        });
+
+        document.getElementById('addChildForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if(!checkDob('c_dob')||!checkId('c_id',false)) return;
+            const cid=digitsOf(document.getElementById('c_id').value);
+            if(cid&&portalChildren.some(c=>digitsOf(c[1])===cid)){notify('هذا الطفل مسجل مسبقاً برقم الهوية نفسه.');return;}
+            const dSize = document.getElementById('c_diapers').value;
+            const milkType = document.getElementById('c_milk').value;
+            const notes = 'مضاف من البوابة | حفاظات: ' + (dSize || 'لا يوجد') + ' | حليب: ' + (milkType || 'لا يوجد');
+
+            rdb.ref('inbox/'+currentId).push({type:'db_children',date:new Date().toISOString(),payload:[
+                document.getElementById('c_name').value, document.getElementById('c_id').value,
+                document.getElementById('c_dob').value, document.getElementById('c_gender').value,
+                currentFamilyRow[1], currentFamilyRow[2], currentFamilyRow[5],
+                momName(), momId(), notes
+            ]}).then(()=>{notify("✅ تم إرسال بيانات الطفل للإدارة للمراجعة");noteSent('إضافة طفل'); e.target.reset(); switchView('dashboard');})
+              .catch(()=>notify('❌ تعذر الإضافة'));
+        });
+
+        document.getElementById('addChronicForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if(!checkId('ch_id',true)||!checkDob('ch_dob')) return;
+            rdb.ref('inbox/'+currentId).push({type:'db_chronic',date:new Date().toISOString(),payload:[
+                document.getElementById('ch_name').value, document.getElementById('ch_id').value,
+                document.getElementById('ch_dob').value, document.getElementById('ch_gender').value,
+                document.getElementById('ch_type').value, document.getElementById('ch_notes').value, currentFamilyRow[5]
+            ]}).then(()=>{notify("✅ تم إرسال بيانات المريض للإدارة للمراجعة");noteSent('إضافة مريض مزمن'); e.target.reset(); switchView('dashboard');})
+              .catch(()=>notify('❌ تعذر الإضافة'));
+        });
+
+        document.getElementById('addInjuredForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if(!checkId('i_id',true)||!checkDob('i_dob')) return;
+            rdb.ref('inbox/'+currentId).push({type:'db_injured',date:new Date().toISOString(),payload:[
+                document.getElementById('i_name').value, document.getElementById('i_id').value,
+                document.getElementById('i_dob').value, document.getElementById('i_type').value,
+                currentFamilyRow[5], document.getElementById('i_notes').value, "نعم"
+            ]}).then(()=>{notify("✅ تم إرسال بيانات الإصابة للإدارة للمراجعة");noteSent('تسجيل إصابة'); e.target.reset(); switchView('dashboard');})
+              .catch(()=>notify('❌ تعذر الإضافة'));
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            document.getElementById('normalLoginForm').reset();
+            document.getElementById('firstLoginForm').reset();
+            document.getElementById('setPasswordForm').reset();
+            document.getElementById('changePwdForm').reset();
+            currentFamilyRow = null; currentId=''; portalNotes=[]; portalReqs=[]; sentLocal=[]; vaultKey=''; auth.signOut();
+            switchView('normalLogin');
+        });
+        /* ===== تحسينات الواجهة ===== */
+        ['editFamilyForm','addComplaintForm','addChildForm','addChronicForm','addInjuredForm'].forEach(id=>{
+            const f=document.getElementById(id);
+            f.addEventListener('submit',()=>{const b=f.querySelector('button[type=submit]');if(b){b.disabled=true;setTimeout(()=>{b.disabled=false;},4000);}});
+        });
+        document.querySelectorAll('input[type=password]').forEach(inp=>{
+            const s=document.createElement('span');s.className='pw-toggle';s.textContent='👁 إظهار كلمة المرور';
+            s.onclick=()=>{const sh=inp.type==='password';inp.type=sh?'text':'password';s.textContent=sh?'🙈 إخفاء كلمة المرور':'👁 إظهار كلمة المرور';};
+            inp.parentNode.appendChild(s);
+        });
+        renderContact();
+
+        // ---- دوال تعديل بيانات طفل من قبل المستفيد ----
+        function openEditChild(index) {
+            const child = portalChildren[index];
+            if(!child) return;
+            document.getElementById('editChildForm').dataset.idx = index;
+            document.getElementById('ec_name').value = child[0] || '';
+            document.getElementById('ec_id').value = child[1] || '';
+            document.getElementById('ec_id').dataset.old = child[1] || '';
+            document.getElementById('ec_dob').value = fmtDob(child[2]);
+            document.getElementById('ec_gender').value = child[3] || 'ذكر';
+            document.getElementById('ec_notes').value = child[9] || '';
+            switchView('editChild');
+        }
+
+        document.getElementById('editChildForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const idEl = document.getElementById('ec_id'), oldId = digitsOf(idEl.dataset.old || ''), newId = digitsOf(idEl.value);
+            const idChanged = newId !== oldId;
+            if(idChanged){
+                if(newId && !checkId('ec_id',false)) return;
+                if(newId && portalChildren.some(c=>digitsOf(c[1])===newId)){notify('رقم الهوية هذا مسجل مسبقاً لطفل آخر.');return;}
+            }
+            const idx = parseInt(document.getElementById('editChildForm').dataset.idx, 10);
+            const old = portalChildren[idx] || [];
+            const row = Array.from({length:10}, (_, i) => (old[i] == null ? '' : old[i]));
+            row[0] = document.getElementById('ec_name').value;
+            row[1] = idChanged ? idEl.value : (old[1] || '');
+            row[2] = document.getElementById('ec_dob').value;
+            row[3] = document.getElementById('ec_gender').value;
+            row[9] = document.getElementById('ec_notes').value;
+            if(!row[4]) row[4] = currentFamilyRow[1];
+            if(!row[5]) row[5] = currentFamilyRow[2];
+            if(!row[6]) row[6] = currentFamilyRow[5];
+            // 10..12: علامة "تعديل" + هوية الطفل القديمة + اسمه القديم (للربط بالسجل الأصلي)
+            rdb.ref('inbox/'+currentId).push({
+                type:'db_children',
+                date:new Date().toISOString(),
+                payload: row.concat(['تعديل', oldId, old[0] || ''])
+            }).then(()=>{
+                notify("✅ تم إرسال طلب تعديل بيانات الطفل للإدارة للمراجعة");
+                noteSent('تعديل بيانات طفل');
+                e.target.reset();
+                switchView('dashboard');
+            }).catch(()=>notify('❌ تعذر إرسال الطلب'));
+        });
+
+/* ==========================================================================
+   وحدة تحسينات البوابة: فلترة الجداول + إظهار كلمة المرور + إمكانية الوصول
+   ========================================================================== */
+const mfNorm = s => toLatin(String(s == null ? '' : s)).toLowerCase().replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+
+/* بحث + قائمة تصفية اختيارية (حسب عمود) لأي جدول؛ يظهر الشريط فقط عند وجود 4 سجلات فأكثر */
+function mfInit(tableId, selCol, selLabel, allLabel) {
+    const table = document.getElementById(tableId); if (!table || !table.tBodies[0]) return;
+    const wrap = table.parentElement;
+    let bar = wrap.previousElementSibling && wrap.previousElementSibling.classList.contains('mf') ? wrap.previousElementSibling : null;
+    if (!bar) {
+        bar = document.createElement('div'); bar.className = 'mf hidden';
+        bar.innerHTML = '<input type="search" placeholder="🔍 ابحث في الجدول..." aria-label="بحث في الجدول">'
+            + (selCol != null ? '<select aria-label="' + selLabel + '"></select>' : '')
+            + '<span class="mf-count" aria-live="polite"></span>';
+        wrap.parentNode.insertBefore(bar, wrap);
+        const run = () => mfApply(tableId);
+        bar.querySelector('input').addEventListener('input', run);
+        const s = bar.querySelector('select'); if (s) s.addEventListener('change', run);
+        bar.dataset.col = selCol == null ? '' : selCol; bar.dataset.all = allLabel || 'الكل';
+    }
+    const rows = mfRows(table);
+    bar.classList.toggle('hidden', rows.length < 4);
+    const sel = bar.querySelector('select');
+    if (sel) {
+        const cur = sel.value, col = +bar.dataset.col, set = new Set();
+        rows.forEach(tr => { const v = (tr.cells[col] ? tr.cells[col].textContent : '').trim(); if (v && v !== '-') set.add(v); });
+        sel.innerHTML = '';
+        const o0 = document.createElement('option'); o0.value = ''; o0.textContent = bar.dataset.all; sel.appendChild(o0);
+        Array.from(set).sort((a, b) => a.localeCompare(b, 'ar')).forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+        sel.value = set.has(cur) ? cur : '';
+    }
+    mfApply(tableId);
+}
+const mfRows = table => Array.from(table.tBodies[0].rows).filter(tr => !Array.from(tr.cells).some(td => td.colSpan > 1));
+function mfApply(tableId) {
+    const table = document.getElementById(tableId); if (!table) return;
+    const wrap = table.parentElement, bar = wrap.previousElementSibling; if (!bar || !bar.classList.contains('mf')) return;
+    const q = mfNorm(bar.querySelector('input').value), sel = bar.querySelector('select'), sv = sel ? sel.value : '', col = +bar.dataset.col;
+    const rows = mfRows(table); let shown = 0;
+    rows.forEach(tr => {
+        let ok = !q || mfNorm(tr.textContent).includes(q);
+        if (ok && sv) ok = (tr.cells[col] ? tr.cells[col].textContent : '').trim() === sv;
+        tr.classList.toggle('mf-hide', !ok); if (ok) shown++;
+    });
+    const tb = table.tBodies[0]; let em = tb.querySelector('tr.mf-empty');
+    if (rows.length && !shown) { if (!em) { em = tb.insertRow(); em.className = 'mf-empty'; const td = em.insertCell(); td.colSpan = table.tHead ? table.tHead.rows[0].cells.length : 1; td.textContent = 'لا توجد نتائج مطابقة.'; } }
+    else if (em) em.remove();
+    bar.querySelector('.mf-count').textContent = bar.classList.contains('hidden') ? '' : (shown === rows.length ? rows.length + ' سجل' : shown + ' من ' + rows.length);
+}
+function mfAll() {
+    mfInit('dashChildrenTable');
+    mfInit('dashAidsTable', 0, 'تصفية حسب نوع المساعدة', 'كل الأنواع');
+    mfInit('myReqsTable', 2, 'تصفية حسب الحالة', 'كل الحالات');
+}
+
+/* ---------- إظهار/إخفاء كلمة المرور + ربط التسميات بالحقول ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+    ['normalPassword', 'newPassword', 'curPwd', 'newPwd2'].forEach(id => {
+        const inp = document.getElementById(id); if (!inp) return;
+        const w = document.createElement('div'); w.className = 'pw-wrap';
+        inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'إظهار'; b.setAttribute('aria-label', 'إظهار كلمة المرور');
+        b.addEventListener('click', () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.textContent = show ? 'إخفاء' : 'إظهار'; });
+        w.appendChild(b);
+    });
+    document.querySelectorAll('.input-group').forEach(g => {
+        const l = g.querySelector('label'), i = g.querySelector('input,select,textarea');
+        if (l && i && i.id && !l.htmlFor) l.htmlFor = i.id;
+    });
+    document.getElementById('toast').setAttribute('aria-live', 'polite');
+});
+
+
+/* ==========================================================================
+   بوابة المستفيد كلوحة تحكم + صورة الهوية + إصلاح التواريخ
+   ========================================================================== */
+function todayLocal() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function formatDateValue(value) {
+    const p2 = n => String(n).padStart(2, '0');
+    if (value === null || value === undefined || value === '') return '';
+    const raw = String(value).trim(), s = toLatin(raw);
+    if (/^\d+$/.test(s)) { const n = +s; if (n >= 20000 && n <= 80000) { const d = new Date(Date.UTC(1899, 11, 30) + n * 86400000); return p2(d.getUTCDate()) + '/' + p2(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); } }
+    let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[T ].*)?$/); if (m) return p2(m[3]) + '/' + p2(m[2]) + '/' + m[1];
+    m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/); if (m) { let a = +m[1], b = +m[2]; if (b > 12 && a <= 12) { const x = a; a = b; b = x; } return p2(a) + '/' + p2(b) + '/' + m[3]; }
+    m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2})$/);
+    if (m) { let mo = +m[1], da = +m[2]; if (mo > 12 && da <= 12) { const x = mo; mo = da; da = x; } const yy = +m[3]; return p2(da) + '/' + p2(mo) + '/' + (yy <= (new Date().getFullYear() % 100) + 1 ? 2000 + yy : 1900 + yy); }
+    return raw;
+}
+function smartNote(v) {
+    if (v === null || v === undefined || v === '') return '';
+    const s = toLatin(String(v)).trim();
+    if (/^\d{5}$/.test(s) && +s >= 30000 && +s <= 70000) return formatDateValue(s);
+    if (/^\d{1,2}[-\/.]\d{1,2}[-\/.](\d{2}|\d{4})$/.test(s) || /^\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}$/.test(s)) return formatDateValue(s);
+    return String(v).trim();
+}
+
+let currentTab = 'home';
+const TABS = [['home', '🏠', 'الرئيسية'], ['profile', '👤', 'بياناتي'], ['family', '👶', 'الأطفال والفئات'], ['aids', '📦', 'المساعدات'], ['requests', '🧾', 'طلباتي']];
+const $id = x => document.getElementById(x);
+
+function setActive(key) { document.querySelectorAll('#appShell .nv').forEach(b => b.classList.toggle('on', b.dataset.k === key)); }
+function applyTab(name) {
+    document.querySelectorAll('#dashboardSection>[data-tab]').forEach(el => {
+        const on = el.dataset.tab.split(' ').includes(name); el.classList.toggle('tab-off', !on);
+    });
+    setActive(name);
+}
+function showTab(name) {
+    currentTab = name;
+    if ($id('dashboardSection').classList.contains('hidden')) { switchView('dashboard'); return; }
+    applyTab(name); window.scrollTo(0, 0);
+}
+function setAvatars() {
+    const nm = (currentFamilyRow && currentFamilyRow[1] || '').trim(), ini = nm ? nm[0] : '👤';
+    document.querySelectorAll('.avatar').forEach(a => { a.textContent = ini; });
+}
+function kpiRefresh() {
+    if (!$id('kpiGrid') || !currentFamilyRow) return;
+    setAvatars();
+    const n = sel => Array.from(document.querySelectorAll(sel + ' tbody tr')).filter(tr => !Array.from(tr.cells).some(td => td.colSpan > 1) && !tr.classList.contains('mf-empty')).length;
+    $id('kpMembers').textContent = parseInt(toLatin(currentFamilyRow[26]), 10) || '-';
+    $id('kpChildren').textContent = n('#dashChildrenTable'); $id('kpAids').textContent = n('#dashAidsTable'); $id('kpReqs').textContent = n('#myReqsTable');
+    const nm = (currentFamilyRow[1] || '').trim().split(/\s+/).slice(0, 2).join(' ');
+    $id('tbName').textContent = 'مرحباً ' + nm; const sub = document.querySelector('.tb-title small'); if (sub) sub.textContent = window.famCode ? 'كود الأسرة: ' + window.famCode : 'بوابة عائلة مخيم الأصدقاء الجلاء'; $id('umName').textContent = currentFamilyRow[1] || '';
+}
+function fixDates() {
+    document.querySelectorAll('#myReqsTable tbody tr').forEach(tr => { const c = tr.cells[1]; if (c && tr.cells.length > 2) { const v = formatDateValue(c.textContent); if (v) c.textContent = v; } });
+}
+(function () { const _mf = mfAll; mfAll = function () { _mf(); fixDates(); kpiRefresh(); }; })();
+
+/* ---------- بناء الواجهة ---------- */
+(function buildShell() {
+    const dash = $id('dashboardSection'), kids = Array.from(dash.children);
+    const find = t => kids.find(k => { const h = k.querySelector('h3,h2,.card-title'); return (h ? h.textContent : k.textContent.slice(0, 80)).includes(t); });
+    const tag = (el, tab) => { if (el) el.dataset.tab = tab; };
+    tag(kids.find(k => k.classList.contains('dashboard-header')), 'home'); tag($id('noticeBox'), 'home'); tag($id('lastAidBanner'), 'home');
+    tag(find('ملخص'), 'profile'); tag(find('الأطفال المسجلون'), 'family'); tag(find('الأيتام'), 'family');
+    tag(find('سجل كل المساعدات'), 'aids'); tag(find('طلباتي'), 'requests'); tag(find('الطلبات والإضافات'), 'home requests');
+    const th = document.querySelector('#dashAidsTable thead th:last-child'); if (th) th.textContent = 'التاريخ / ملاحظات';
+
+    const kpi = document.createElement('div'); kpi.id = 'kpiGrid'; kpi.className = 'kpi'; kpi.dataset.tab = 'home';
+    kpi.innerHTML = [['profile', '👥', 'أفراد الأسرة', 'kpMembers', 't-lav'], ['family', '👶', 'الأطفال المسجلون', 'kpChildren', 't-pink'], ['aids', '📦', 'مساعدات مستلمة', 'kpAids', 't-mint'], ['requests', '🧾', 'طلباتي', 'kpReqs', 't-sky']]
+        .map(a => '<button type="button" class="kp ' + a[4] + '" data-go="' + a[0] + '"><span class="s-ic">' + a[1] + '</span><span class="s-l">' + a[2] + '</span><b id="' + a[3] + '">-</b></button>').join('');
+    const banner = $id('lastAidBanner'); banner.insertAdjacentElement('afterend', kpi);
+    kpi.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) showTab(b.dataset.go); });
+
+
+    const nav = (arr, cls) => arr.map(t => '<button type="button" class="nv" data-k="' + t[0] + '" aria-label="' + t[2] + '"><span class="ic">' + t[1] + '</span><span class="lb">' + t[2] + '</span></button>').join('');
+    const shell = document.createElement('div'); shell.id = 'appShell'; shell.className = 'hidden';
+    shell.innerHTML = '<aside id="rail" aria-label="القائمة الرئيسية"><div class="rail-logo">⛺</div><nav id="railNav">' + nav(TABS)
+        + '<div class="rail-sep"></div>' + nav([['help', '💬', 'المساعدة والتواصل'], ['pwd', '🔒', 'كلمة المرور'], ['out', '🚪', 'تسجيل الخروج']]) + '</nav></aside>'
+        + '<div id="appBody"><header id="topbar"><div class="tb-title"><b id="tbName">مرحباً</b><small>بوابة عائلة مخيم الأصدقاء الجلاء</small></div>'
+        + '<div class="tb-actions"><button type="button" class="tb-btn" id="tbHelp" aria-label="المساعدة">💬</button><button type="button" class="tb-user" id="tbUser" aria-label="القائمة الشخصية"><span class="avatar"></span></button>'
+        + '<div id="userMenu" class="user-menu hidden"><div class="um-name" id="umName"></div><button type="button" data-m="profile">👤 بياناتي</button><button type="button" data-m="help">💬 المساعدة والتواصل</button><button type="button" data-m="pwd">🔒 تغيير كلمة المرور</button><button type="button" data-m="out">🚪 تسجيل الخروج</button></div></div></header>'
+        + '<main id="appMain"></main></div><nav id="bottomNav" aria-label="التنقل">' + nav(TABS) + '</nav>';
+    dash.parentNode.insertBefore(shell, dash);
+    const main = $id('appMain');
+    ['dashboardSection', 'editDataSection', 'editChildSection', 'changePwdSection', 'addChildSection', 'addChronicSection', 'addInjuredSection', 'addComplaintSection', 'helpSection'].forEach(id => { const el = $id(id); if (el) main.appendChild(el); });
+
+    const act = k => { $id('userMenu').classList.add('hidden'); if (k === 'help') switchView('help'); else if (k === 'pwd') switchView('changePwd'); else if (k === 'out') $id('logoutBtn').click(); else showTab(k); };
+    shell.addEventListener('click', e => { const b = e.target.closest('.nv,[data-m]'); if (b) act(b.dataset.k || b.dataset.m); });
+    $id('tbHelp').addEventListener('click', () => switchView('help'));
+    $id('tbUser').addEventListener('click', e => { e.stopPropagation(); $id('userMenu').classList.toggle('hidden'); });
+    document.addEventListener('click', e => { if (!e.target.closest('#userMenu')) $id('userMenu').classList.add('hidden'); });
+
+    const _sv = switchView;
+    switchView = function (id) {
+        _sv(id);
+        const login = ['normalLogin', 'firstLogin', 'setPassword'].includes(id);
+        $id('appShell').classList.toggle('hidden', login); document.body.classList.toggle('in-app', !login);
+        if (id === 'dashboard') applyTab(currentTab); else setActive(id === 'help' ? 'help' : id === 'changePwd' ? 'pwd' : null);
+    };
+})();
+
+
+/* ---------- رسائل الإدارة الموجّهة لهذه الأسرة ---------- */
+let portalMsgs = [];
+function renderMsgs() {
+    const b = $id('msgBox'); if (!b) return; b.innerHTML = '';
+    const acts = {edit: ['✏️ تحديث بيانات الأسرة', () => openEditForm()], addChild: ['👶 إضافة طفل', () => switchView('addChild')], complaint: ['📝 تقديم طلب', () => switchView('addComplaint')]};
+    portalMsgs.slice().sort((a, c) => (c.t || 0) - (a.t || 0)).forEach(m => {
+        const d = document.createElement('div'); d.className = 'msg-card';
+        const h = document.createElement('div'); h.className = 'msg-h'; h.textContent = '📩 رسالة من الإدارة';
+        const p = document.createElement('p'); p.textContent = m.tx || '';
+        const foot = document.createElement('div'); foot.className = 'msg-foot';
+        const dt = document.createElement('small'); dt.textContent = m.t ? new Date(m.t).toLocaleDateString('en-GB') : ''; foot.appendChild(dt);
+        if (acts[m.act]) { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn-primary'; bt.textContent = acts[m.act][0]; bt.onclick = acts[m.act][1]; foot.appendChild(bt); }
+        d.appendChild(h); d.appendChild(p); d.appendChild(foot); b.appendChild(d);
+    });
+    document.querySelectorAll('#appShell .nv[data-k="home"] .ic').forEach(e => e.classList.toggle('has-dot', portalMsgs.length > 0));
+    if (portalMsgs.length && !window.__msgToast) { window.__msgToast = 1; notify('📩 لديك رسالة من الإدارة في الصفحة الرئيسية'); }
+}
+(function () { const mb = document.createElement('div'); mb.id = 'msgBox'; mb.dataset.tab = 'home'; $id('noticeBox').insertAdjacentElement('beforebegin', mb); })();
+
+    </script>
+</body>
+</html>
