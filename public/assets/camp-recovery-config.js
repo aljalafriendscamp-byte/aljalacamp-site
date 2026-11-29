@@ -1,5 +1,5 @@
 /* Set the HTTPS service origin for this deployment after verifying its Firebase project. */
-window.CAMP_RECOVERY_URL = '';
+window.CAMP_RECOVERY_URL = 'https://aljalacamp-recovery.onrender.com';
 window.CAMP_ENABLE_PASSWORD_REVEAL = false;
 
 async function campAccountRequest(action, body, token) {
