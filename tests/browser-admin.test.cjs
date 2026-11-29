@@ -35,7 +35,9 @@ async function verifyPage(pageName, fixtureName) {
         ? "application/javascript"
         : file.endsWith(".css")
           ? "text/css"
-          : "application/octet-stream",
+          : file.endsWith(".png")
+            ? "image/png"
+            : "application/octet-stream",
     );
     fs.createReadStream(file).pipe(res);
   });

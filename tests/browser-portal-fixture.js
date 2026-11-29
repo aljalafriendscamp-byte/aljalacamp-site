@@ -60,6 +60,8 @@ async function verify() {
     await loadPortal(fixtureId);
     assert(portalReqs[0].st === 'accepted', 'approval was not available in the refreshed portal');
     assert(window.famCode === 'A001' && portalAids[0][3] === 'Food A', 'portal refresh changed aid or code');
+    const signImg = document.querySelector('.dev-sign img');
+    assert(signImg && signImg.complete && signImg.naturalWidth > 0, 'portal signature image missing or failed to load');
     document.body.dataset.testResult = 'PASS';
 }
 
