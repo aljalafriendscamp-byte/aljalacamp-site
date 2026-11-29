@@ -728,7 +728,7 @@ body.in-app{display:block!important}
         let pending=null, qs=null;
         const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const emailOf=id=>safeKey(digitsOf(id))+'@camp.local';
-        let portalNotes=[], portalReqs=[], vaultKey='', sentLocal=[], helpFrom='normalLogin';
+        let portalNotes=[], portalReqs=[], sentLocal=[], helpFrom='normalLogin';
         let currentFamilyRow=null, portalAids=[], portalChildren=[], portalOrphans=[], portalInjured=[], currentId='', fails=0, lockedUntil=0, idleT;
 
 
@@ -827,7 +827,6 @@ body.in-app{display:block!important}
             auth.createUserWithEmailAndPassword(emailOf(id),pass)
               .then(c=>rdb.ref('claims/'+c.user.uid).set(pending))
               .then(()=>{pending=null;qs=null;return loadPortal(id);})
-              .then(()=>saveVault(id,pass).catch(e=>console.warn('vault skipped',e&&e.code)))
               .catch(async err=>{
                   console.error('activation error',err);
                   const code=err&&err.code?err.code:'';
@@ -854,7 +853,6 @@ body.in-app{display:block!important}
                       await campAccountRequest('change-password', {password:nw}, await u.getIdToken(true));
                   } else {
                       await u.updatePassword(nw);
-                      await saveVault(cleanKey,nw).catch(err=>console.error('vault',err));
                   }
               })
               .then(vaultOk=>{
@@ -868,10 +866,7 @@ body.in-app{display:block!important}
               });
         });
 
-        function saveVault(key,pw){
-            return encVault(pw).then(v=>{ if(!v) return; return rdb.ref('pwvault/'+key).set(v); });
-        }
-        function syncVault(){ /* لم يعد يتم تخزين كلمة المرور كنص صريح */ }
+
 
         let portalSectorLabel = '';
         function loadPortal(id){
@@ -887,7 +882,6 @@ body.in-app{display:block!important}
                 portalInjured=Object.values(v.injured||{});
                 portalNotes=Object.values(v.notes||{}); portalMsgs=Object.values(v.msgs||{});
                 portalReqs=Object.values(v.reqs||{});
-                vaultKey=v.vk||'';
                 currentTab='home'; loadDashboard(); resetIdle();
             }).catch(()=>{notify('❌ لا تملك صلاحية الدخول.');auth.signOut();currentId='';});
         }
@@ -1045,17 +1039,6 @@ body.in-app{display:block!important}
               +'</table><h3>الأطفال المسجلون</h3><table><tr><th>الاسم</th><th>الهوية</th><th>تاريخ الميلاد</th><th>العمر</th></tr>'+kids+'</table>'
               +'<div class="f">طُبعت بتاريخ '+esc(new Date().toLocaleDateString('ar-EG'))+' · للتواصل مع الإدارة: '+CAMP_PHONE_SHOW+' (12 ظهراً - 6 مساءً)</div></body></html>');
             w.document.close(); setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);
-        }
-
-        /* ===== حماية كلمات المرور: تخزين مشفّر فقط ===== */
-        const VAULT_PRE='rsa1:';
-        async function encVault(pw){
-            if(!vaultKey||!window.crypto||!crypto.subtle) return null;
-            try{
-                const k=await crypto.subtle.importKey('jwk',JSON.parse(vaultKey),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
-                const c=await crypto.subtle.encrypt({name:'RSA-OAEP'},k,new TextEncoder().encode(pw));
-                return VAULT_PRE+btoa(String.fromCharCode.apply(null,new Uint8Array(c)));
-            }catch(e){return null;}
         }
 
         function openEditForm() {
@@ -1256,7 +1239,7 @@ body.in-app{display:block!important}
             document.getElementById('firstLoginForm').reset();
             document.getElementById('setPasswordForm').reset();
             document.getElementById('changePwdForm').reset();
-            currentFamilyRow = null; currentId=''; portalNotes=[]; portalReqs=[]; sentLocal=[]; vaultKey=''; auth.signOut();
+            currentFamilyRow = null; currentId=''; portalNotes=[]; portalReqs=[]; sentLocal=[]; auth.signOut();
             switchView('normalLogin');
         });
         /* ===== تحسينات الواجهة ===== */

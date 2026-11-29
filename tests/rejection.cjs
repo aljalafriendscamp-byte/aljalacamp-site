@@ -30,7 +30,7 @@ const sandbox = {
   loadPendingAddRequests(){},switchTab(){},toast(msg){notice=msg}
 };
 vm.createContext(sandbox);
-vm.runInContext(section('confirmRequestRejection','getSecAuth').split('let _secAuth')[0]+section('rejectRequest','answerComplaint'),sandbox);
+vm.runInContext(section('confirmRequestRejection','warmAccountService').split('let _pwBusy')[0]+section('rejectRequest','answerComplaint'),sandbox);
 function submit(value) {
   assert(visible);
   reason.value=value;

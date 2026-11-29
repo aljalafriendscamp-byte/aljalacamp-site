@@ -84,7 +84,10 @@ async function verify() {
     openSettingsSection('quality');
     assert(!document.querySelector('.settings-pane[data-sec="quality"]').hidden && document.getElementById('qualContent').innerHTML.length > 0, 'quality pane failed inside settings');
     openSettingsSection('passwords');
-    assert(document.getElementById('passwordsTable').textContent.includes('إظهار كلمة المرور'), 'managed password reveal button missing');
+    assert(document.getElementById('passwordsTable').textContent.includes('🔓 إظهار كلمة المرور'), 'managed password reveal button missing');
+    assert(!document.getElementById('vaultPanel'), 'legacy vault panel should be removed');
+    openSettingsSection('family-history');
+    assert(!document.querySelector('.settings-pane[data-sec="family-history"]').hidden, 'family-history pane failed inside settings');
     openSettingsSection('audit');
     assert(!document.querySelector('.settings-pane[data-sec="audit"]').hidden, 'audit pane failed inside settings');
     localDB.claims = {};

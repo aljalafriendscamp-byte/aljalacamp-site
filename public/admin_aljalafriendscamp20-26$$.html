@@ -580,7 +580,6 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             <div id="whoami"></div>
             <ul id="sidebarMenu">
                 <li id="nav-vulnerable" hidden onclick="switchTab('vulnerable')">الأسر الهشّة</li>
-                <li id="nav-family-history" hidden onclick="switchTab('family-history')">📋 سجل الأسرة</li>
                 <li id="nav-dashboard" onclick="switchTab('dashboard')" style="background-color:#7c3aed;font-weight:bold;">📊 لوحة المؤشرات</li>
                 <li id="nav-quick" onclick="switchTab('quick')" style="background-color:#0d9488;font-weight:bold;">⚡ توزيع سريع</li>
                 <li id="nav-search" onclick="switchTab('search')" style="background-color: #0284c7; font-weight: bold;">🔍 البحث الشامل</li>
@@ -609,6 +608,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                     <button type="button" class="settings-tab-btn" data-sec="sectors" onclick="openSettingsSection('sectors')">🏘️ القواطع</button>
                     <button type="button" class="settings-tab-btn" data-sec="quality" onclick="openSettingsSection('quality')">🧪 فحص الجودة</button>
                     <button type="button" class="settings-tab-btn" data-sec="passwords" onclick="openSettingsSection('passwords')">🔑 كشف كلمات المرور</button>
+                    <button type="button" class="settings-tab-btn" data-sec="family-history" onclick="openSettingsSection('family-history')">📋 سجل الأسرة</button>
                     <button type="button" class="settings-tab-btn" data-sec="audit" onclick="openSettingsSection('audit')">🕵️ سجل العمليات</button>
                 </nav>
                 <div class="settings-pane" data-sec="general">
@@ -655,11 +655,20 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 </div>
                 <div class="settings-pane" data-sec="passwords" hidden>
                     <div id="passwords-tab">
-                        <div class="card" id="vaultPanel" style="border-top-color:#f59e0b;"></div>
                         <div class="card">
-                            <h2 class="card-title">🔑 قائمة كلمات المرور المسجلة للبوابة</h2>
+                            <h2 class="card-title">🔑 حسابات العائلات وكلمات المرور</h2>
+                            <p style="font-size:13px;color:#64748b;margin-bottom:10px;">تعيين كلمة المرور، إنشاء رابط الاستعادة، وإظهار كلمة المرور المُدارة يتم مباشرة عبر خدمة الحسابات بعد التحقق من كلمة مرور المدير.</p>
                             <input type="text" id="pwSearch" oninput="loadPasswordsTable()" placeholder="بحث بالاسم أو رقم الهوية..." style="width:100%;margin-bottom:10px;padding:10px;border:2px solid #38bdf8;">
-                            <div class="table-responsive"><table id="passwordsTable"><thead><tr><th>#</th><th>رقم الهوية</th><th>اسم رب الأسرة</th><th>كلمة المرور</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
+                            <div class="table-responsive"><table id="passwordsTable"><thead><tr><th>#</th><th>رقم الهوية</th><th>اسم رب الأسرة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-pane" data-sec="family-history" hidden>
+                    <div id="family-history-tab">
+                        <div class="card">
+                            <h2 class="card-title">📋 سجل الأسرة</h2>
+                            <form onsubmit="event.preventDefault();lookupFamilyHistory()"><label for="historyIdentity">رقم هوية ربّ الأسرة</label><div class="btnrow"><input id="historyIdentity" inputmode="numeric" required maxlength="9" dir="ltr" oninput="clearFamilyHistory()"><button class="btn btn-blue" type="submit">عرض السجل</button></div></form>
+                            <div id="historyResult" aria-live="polite"></div>
                         </div>
                     </div>
                 </div>
@@ -691,9 +700,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                     </div>
                 </div>
             </section>
-            <section id="family-history-tab" class="tab-content"><div class="header"><h1>سجل الأسرة</h1></div><div class="card">
-                    <form onsubmit="event.preventDefault();lookupFamilyHistory()"><label for="historyIdentity">رقم هوية ربّ الأسرة</label><div class="btnrow"><input id="historyIdentity" inputmode="numeric" required maxlength="9" dir="ltr" oninput="clearFamilyHistory()"><button class="btn btn-blue" type="submit">عرض السجل</button></div></form>
-                    <div id="historyResult" aria-live="polite"></div></div></section>
+
             <div id="dashboard-tab" class="tab-content">
                 <div class="header"><h1>📊 لوحة المؤشرات</h1><p id="dashStamp" style="color:#64748b;font-size:12px;margin-top:4px;"></p></div>
                 <div id="dashContent"></div>
@@ -1202,7 +1209,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         let localDB = {
             db_families: [], db_aids: [], db_injured: [], db_orphans: [],
             db_children: [], db_chronic: [], db_fund: [], db_stock: [], db_complaints: [],
-            db_edit_requests: [], db_passwords: {}, pwvault: {},
+            db_edit_requests: [],
             db_children_reqs: {}, db_chronic_reqs: {}, db_injured_reqs: {}, db_orphans_reqs: {},
             db_reqlog: {}, db_audit: {}, db_announcements: {}, config: {}, claims: {}
         };
@@ -1214,7 +1221,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         const safeKey=s=>String(s==null?'':s).replace(/[.#$\[\]\/\s]/g,'');
         const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         let isFirstLoad = true, synced = false, ROLE = '', isLimited = false;
-        const OBJ_KEYS = ['db_passwords','pwvault','config','claims','db_reqlog','db_audit','db_announcements'];
+        const OBJ_KEYS = ['config','claims','db_reqlog','db_audit','db_announcements'];
 
         /* ================= ثوابت وأدوات مشتركة ================= */
         const FAM_LABELS=['القاطع','الاسم رباعي','رقم الهوية','الجنس','تاريخ الميلاد','رقم الجوال','رقم الجوال الثاني','الحالة الاجتماعية','اسم الزوجة الأولى','هوية الزوجة الأولى','ميلاد الزوجة الأولى','اسم الزوجة الثانية','هوية الزوجة الثانية','ميلاد الزوجة الثانية','(يوم-سنتين) ذكر','(يوم-سنتين) أنثى','(3-6 سنوات) ذكر','(3-6 سنوات) أنثى','(7-12 سنة) ذكر','(7-12 سنة) أنثى','(13-17 سنة) ذكر','(13-17 سنة) أنثى','(18-60 سنة) ذكر','(18-60 سنة) أنثى','(فوق 60) ذكر','(فوق 60) أنثى','العدد الكلي للأفراد','عنوان السكن الأصلي','المحافظة الأصلية','عنوان السكن الحالي','المحافظة الحالية','المسكن','الحالة','المهنة','نوع الضرر','ذوو الإعاقة','أمراض مزمنة','تعيل الأسرة امرأة؟','امرأة مرضعة/حامل؟','ملاحظات (داخلية)'];
@@ -1723,7 +1730,6 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 }
 
                 ROLE = role;
-                document.getElementById('nav-family-history').hidden = role !== 'super_admin';
                 document.getElementById('nav-vulnerable').hidden = role !== 'super_admin';
                 isLimited = (role === 'limited_admin');
                 document.getElementById('orphanRequestsPanel').hidden = isLimited;
@@ -1741,7 +1747,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                     if (fundNav) fundNav.style.display = 'none';
                     if (subNav) subNav.style.display = 'none';
                     ['nav-ann','nav-stock'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-                    ['sectors','passwords','audit'].forEach(sec => {
+                    ['sectors','passwords','family-history','audit'].forEach(sec => {
                         const btn = document.querySelector('.settings-tab-btn[data-sec="' + sec + '"]');
                         if (btn) btn.hidden = true;
                     });
@@ -1909,7 +1915,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             row[39] = '';
             return row;
         }
-        function buildPortalRecord(f, aids, children, orphans, injured, anns, logs, vk, idx) {
+        function buildPortalRecord(f, aids, children, orphans, injured, anns, logs, idx) {
             const k = safeKey(digitsOf(f[2]));
             const sec = String(f[0] || '').trim();
             return {
@@ -1922,8 +1928,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 notes: anns.filter(a => !a.sec || a.sec === 'all' || String(a.sec).trim() === sec).sort((x, y) => (y.t || 0) - (x.t || 0)).slice(0, 3).map(a => ({ti: a.ti || '', tx: a.tx || '', t: a.t || 0})),
                 reqs: (idx ? (idx.logs.get(k) || []) : logs.filter(l => l.fid === k)).slice().sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 20).map(l => ({ty: REQ_LABEL[l.ty] || l.ty || '', d: l.d || '', st: l.st || 'pending', r: l.r || ''})),
                 msgs: famMsgsFor(f, k, children),
-                code: f[40] || '',
-                vk
+                code: f[40] || ''
             };
         }
         async function publishPortal(targetKeys) {
@@ -1938,7 +1943,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             orphans.forEach(o => { rowPortalKeys('db_orphans', o).forEach(key => addTo(idx.orph, key, o)); });
             injured.forEach(x => { rowPortalKeys('db_injured', x).forEach(key => addTo(idx.inj, key, x)); });
             logs.forEach(l => addTo(idx.logs, l.fid, l));
-            const vk = (localDB.config && localDB.config.vaultPub) || '';
+            /* الخزنة القديمة مُلغاة */
             const wanted = targetKeys && targetKeys.length ? new Set(targetKeys.map(safeKey)) : null;
             const families = getDB('db_families').filter(f => f && safeKey(digitsOf(f[2])) && (!wanted || wanted.has(safeKey(digitsOf(f[2])))));
             if (!families.length) return;
@@ -1946,12 +1951,12 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 // Rules permit limited_admin to write only portal/$id, not the whole portal tree.
                 await Promise.all(families.map(f => {
                     const k = safeKey(digitsOf(f[2]));
-                    return rdb.ref('portal/' + k).set(buildPortalRecord(f, aids, children, orphans, injured, anns, logs, vk, idx));
+                    return rdb.ref('portal/' + k).set(buildPortalRecord(f, aids, children, orphans, injured, anns, logs, idx));
                 }));
             } else {
                 const updates = {};
                 families.forEach(f => {
-                    const k = safeKey(digitsOf(f[2])); updates['portal/' + k] = buildPortalRecord(f, aids, children, orphans, injured, anns, logs, vk, idx);
+                    const k = safeKey(digitsOf(f[2])); updates['portal/' + k] = buildPortalRecord(f, aids, children, orphans, injured, anns, logs, idx);
                     // بيانات التفعيل الذاتي: verify/ (الإجابات الصحيحة، لا يقرأها إلا المدير) + qmeta/ (أي الأسئلة متاحة لهذه الأسرة)
                     const members = parseInt(toLatin(f[26]), 10), ph = digitsOf(f[5]), w1 = digitsOf(f[9]), w2 = digitsOf(f[12]), dob = dobNorm(f[4]);
                     const ver = {}, qk = [];
@@ -1968,7 +1973,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         }
 
 
-        function getDB(key) { return localDB[key] || ((key === 'db_passwords' || key === 'pwvault') ? {} : []); }
+        function getDB(key) { return localDB[key] || []; }
         function appendDBRecord(key, row, portalKey) {
             return rdb.ref(key).transaction(cur => {
                 const arr = Array.isArray(cur) ? cur.slice() : (cur ? Object.values(cur) : []);
@@ -2025,8 +2030,8 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 .catch(err => toast('❌ تعذرت المزامنة: ' + (err.message || err), 'err'));
         }
         function openSettingsSection(sec) {
-            if (['sectors', 'passwords', 'audit'].includes(sec) && isLimited) sec = 'general';
-            if (!['general', 'sectors', 'quality', 'passwords', 'audit'].includes(sec)) sec = 'general';
+            if (['sectors', 'passwords', 'family-history', 'audit'].includes(sec) && isLimited) sec = 'general';
+            if (!['general', 'sectors', 'quality', 'passwords', 'family-history', 'audit'].includes(sec)) sec = 'general';
             currentSettingsSec = sec;
             document.querySelectorAll('#settings-tab .settings-tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.sec === sec);
@@ -2041,7 +2046,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         }
         function switchTab(tabName, silent) {
             if (['family-history', 'vulnerable', 'passwords', 'audit'].includes(tabName) && ROLE !== 'super_admin') return;
-            if (['quality', 'passwords', 'audit'].includes(tabName)) {
+            if (['quality', 'passwords', 'family-history', 'audit'].includes(tabName)) {
                 currentSettingsSec = tabName;
                 tabName = 'settings';
             }
@@ -2277,192 +2282,17 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             });
         }
 
-        let _secAuth = null, _pwBusy = false, _vaultPriv = null, _lastAccountWarmup = -Infinity;
+        let _pwBusy = false, _lastAccountWarmup = -Infinity;
         function warmAccountService() {
             if (isLimited || !window.CAMP_RECOVERY_URL || performance.now() - _lastAccountWarmup < 15 * 60_000) return;
             _lastAccountWarmup = performance.now();
             try { fetch(new URL('/healthz', window.CAMP_RECOVERY_URL), {mode:'no-cors', credentials:'omit'}).catch(() => {}); } catch {}
         }
-        async function getSecAuth() {
-            if (!_secAuth) { const app = firebase.apps.find(x => x.name === 'sec') || firebase.initializeApp(firebaseConfig, 'sec'); _secAuth = app.auth(); await _secAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); }
-            return _secAuth;
-        }
-        const emailOf = id => safeKey(digitsOf(id)) + '@camp.local';
-        const strongPw = p => p.length >= 8 && /[A-Za-z\u0600-\u06FF]/.test(p) && /\d/.test(p);
-        function genPw() {
-            const L = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ', D = '23456789';
-            const r = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
-            const a = []; for (let i = 0; i < 5; i++) a.push(L[r(L.length)]); for (let i = 0; i < 3; i++) a.push(D[r(D.length)]);
-            for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.join('');
-        }
         function famByKey(key) { return getDB('db_families').find(f => f && safeKey(digitsOf(f[2])) === key); }
-
-        /* ---- الخزنة المشفّرة (RSA-OAEP): العائلة تشفّر كلمة مرورها بالمفتاح العام، ولا يفكّها إلا ملف المفتاح السري عند المدير ---- */
-        const VAULT_PRE = 'rsa1:', RSA = {name: 'RSA-OAEP', hash: 'SHA-256'};
-        const b64 = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
-        const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-        const vaultReady = () => !!(localDB.config && localDB.config.vaultPub);
-        async function vaultEncrypt(pw) {
-            if (!vaultReady()) throw new Error('no-vault');
-            const k = await crypto.subtle.importKey('jwk', JSON.parse(localDB.config.vaultPub), RSA, false, ['encrypt']);
-            return VAULT_PRE + b64(await crypto.subtle.encrypt({name: 'RSA-OAEP'}, k, new TextEncoder().encode(pw)));
-        }
-        async function vaultDecrypt(val) {
-            if (!val) return null; val = String(val);
-            if (!val.startsWith(VAULT_PRE)) return val; // قيمة قديمة غير مشفرة
-            if (!_vaultPriv) throw new Error('locked');
-            return new TextDecoder().decode(await crypto.subtle.decrypt({name: 'RSA-OAEP'}, _vaultPriv, unb64(val.slice(VAULT_PRE.length))));
-        }
-        async function vaultMigrate() {
-            const v = localDB.pwvault || {}, upd = {}; let n = 0;
-            for (const k in v) { if (typeof v[k] === 'string' && !v[k].startsWith(VAULT_PRE)) { upd['pwvault/' + k] = await vaultEncrypt(v[k]); n++; } }
-            if (n) await rdb.ref().update(upd);
-            return n;
-        }
-        async function vaultSetup() {
-            if (isLimited) return;
-            if (!window.crypto || !crypto.subtle) { alert('المتصفح لا يدعم التشفير. افتح الصفحة عبر https.'); return; }
-            if (vaultReady()) { alert('الخزنة المشفرة مفعّلة مسبقاً. استخدم «تحميل المفتاح السري». إنشاء مفتاح جديد سيجعل كلمات المرور المشفرة الحالية غير قابلة للقراءة.'); return; }
-            if (!confirm('سيتم الآن:\n1) إنشاء مفتاح تشفير وتنزيل ملف المفتاح السري على جهازك.\n2) تشفير كل كلمات المرور المخزنة حالياً بشكل نص صريح.\n\nاحفظ ملف المفتاح في مكان آمن (نسخة على فلاشة مثلاً). إذا ضاع الملف لن تستطيع عرض أو إعادة تعيين كلمات المرور (يبقى دخول العائلات طبيعياً).\n\nمتابعة؟')) return;
-            try {
-                const kp = await crypto.subtle.generateKey({name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['encrypt', 'decrypt']);
-                const priv = await crypto.subtle.exportKey('jwk', kp.privateKey), pub = JSON.stringify(await crypto.subtle.exportKey('jwk', kp.publicKey));
-                downloadJSON(priv, 'مفتاح_الخزنة_السري_aljalacamp');
-                await rdb.ref('config/vaultPub').set(pub);
-                localDB.config = Object.assign({}, localDB.config, {vaultPub: pub});
-                _vaultPriv = await crypto.subtle.importKey('jwk', priv, RSA, false, ['decrypt']);
-                const n = await vaultMigrate();
-                audit('تفعيل الخزنة المشفرة', 'تم ترحيل ' + n + ' كلمة مرور');
-                schedulePublish(); loadPasswordsTable();
-                toast('✅ تم تفعيل الخزنة المشفرة.\nتم تشفير ' + n + ' كلمة مرور.\nتأكد من حفظ ملف المفتاح الذي نُزّل الآن.');
-            } catch (err) { alert('❌ تعذر التفعيل: ' + (err.message || err)); }
-        }
-        async function vaultLoadKey(ev) {
-            const f = ev.target.files[0]; if (!f) return;
-            try {
-                const jwk = JSON.parse(await f.text());
-                const k = await crypto.subtle.importKey('jwk', jwk, RSA, false, ['decrypt']);
-                if (vaultReady()) { // تحقق أن المفتاح يطابق المفتاح العام
-                    const test = await vaultEncrypt('test1234');
-                    const back = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'RSA-OAEP'}, k, unb64(test.slice(VAULT_PRE.length))));
-                    if (back !== 'test1234') throw new Error('mismatch');
-                }
-                _vaultPriv = k; audit('تحميل مفتاح الخزنة', ''); loadPasswordsTable(); toast('✅ تم تحميل المفتاح (يبقى في الذاكرة حتى إغلاق الصفحة).');
-            } catch (e) { alert('❌ ملف المفتاح غير صحيح أو لا يطابق الخزنة.'); }
-            ev.target.value = '';
-        }
-        async function revealPw(key, el) {
-            try {
-                const p = await vaultDecrypt((localDB.pwvault || {})[key]);
-                if (p == null) { alert('لا توجد كلمة مرور محفوظة لهذه الأسرة.'); return; }
-                el.textContent = p; audit('عرض كلمة مرور', '', key);
-                setTimeout(() => { el.textContent = '🔓 إظهار'; }, 10000);
-            } catch (e) {
-                if (e && e.message === 'locked') alert('🔒 حمّل ملف المفتاح السري أولاً (زر «تحميل المفتاح السري»).');
-                else toast('⚠️ المفتاح السري محمّل، لكن كلمة مرور هذه الأسرة مشفّرة بمفتاح مختلف (قديم) فلا يمكن قراءتها.\n\nالحل: اضغط «🔑 تفعيل كلمة المرور» لإدخال كلمة مرور جديدة، أو «♻️ إعادة تفعيل الحساب».');
-            }
-        }
-        function renderVaultPanel() {
-            const v = localDB.pwvault || {}, vals = Object.values(v);
-            const legacy = vals.filter(x => typeof x === 'string' && !x.startsWith(VAULT_PRE)).length;
-            let h = '<h2 class="card-title">🔐 الخزنة المشفرة</h2>';
-            if (!vaultReady()) {
-                h += '<p class="warn">⚠️ الخزنة غير مفعّلة: كلمات المرور تُحفظ حالياً كنص صريح في قاعدة البيانات' + (legacy ? ' (' + legacy + ' كلمة مرور)' : '') + '. فعّلها الآن لتشفيرها.</p><button class="btn btn-green" onclick="vaultSetup()">🔐 تفعيل الخزنة المشفرة</button>';
-            } else {
-                h += '<p>الحالة: <strong style="color:#047857;">مفعّلة ✅</strong> · المفتاح السري: ' + (_vaultPriv ? '<strong style="color:#047857;">محمّل</strong>' : '<strong class="warn">غير محمّل</strong>') + (legacy ? ' · <span class="warn">كلمات مرور غير مشفرة: ' + legacy + '</span>' : '') + '</p>';
-                h += '<div class="btn-group-tools"><label class="btn btn-blue" style="margin:0;cursor:pointer;">📂 تحميل المفتاح السري<input type="file" accept=".json,application/json" style="display:none;" onchange="vaultLoadKey(event)"></label>';
-                if (legacy) h += '<button class="btn btn-red" style="margin:0;" onclick="vaultMigrate().then(n=>{audit(\'ترحيل كلمات مرور\',n);alert(\'تم تشفير \'+n);})">ترحيل القديم الآن</button>';
-                h += '</div>';
-            }
-            document.getElementById('vaultPanel').innerHTML = h;
-        }
-
-        /* ====== إدارة حسابات العائلات (للمدير فقط) ====== */
         function claimUidOf(key) {
             const c = localDB.claims || {};
             return Object.keys(c).find(u => c[u] && safeKey(String(c[u].id)) === key) || null;
         }
-        async function readStoredPw(key, fam) {
-            const vault = localDB.pwvault || {}, stored = vault[key] || vault[safeKey(fam[2])];
-            if (!stored) return {pw: null, reason: 'none'};
-            try { return {pw: await vaultDecrypt(stored), reason: 'ok'}; }
-            catch (e) { return {pw: null, reason: (e && e.message === 'locked') ? 'locked' : 'unreadable'}; }
-        }
-        const CONSOLE_HELP = 'الحساب موجود في Firebase لكن كلمة مروره غير معروفة.\n\nالحل اليدوي (مرة واحدة):\nFirebase Console ← Authentication ← Users ← ابحث عن هذا البريد واحذفه:\n';
-        async function saveClaimAndVault(key, uid, pw) {
-            if (!claimUidOf(key) || claimUidOf(key) !== uid) {
-                await rdb.ref('claims/' + uid).set({id: key, k1: 'admin', v1: 'admin', k2: 'admin2', v2: 'admin2'});
-                localDB.claims = Object.assign({}, localDB.claims, {[uid]: {id: key}});
-            }
-            let saved = false;
-            try { await rdb.ref('pwvault/' + key).set(await vaultEncrypt(pw)); localDB.pwvault = Object.assign({}, localDB.pwvault, {[key]: 'x'}); saved = true; } catch (e) {}
-            return saved;
-        }
-
-        /* 🔑 تفعيل كلمة المرور: ينشئ الحساب إن لم يوجد، أو يغيّر كلمة مروره، أو يربط حساباً عالقاً */
-        async function adminSetPw(key) {
-            if (isLimited) { alert('⛔ للمدير فقط.'); return; }
-            if (_pwBusy) return; const fam = famByKey(key); if (!fam) return;
-            let pw = prompt('تفعيل كلمة المرور لـ: ' + fam[1] + '\n\nكلمة المرور الجديدة (مولّدة تلقائياً):', genPw());
-            if (pw === null) return; pw = pw.trim();
-            if (!strongPw(pw)) { alert('كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي حروفاً وأرقاماً.'); return; }
-            _pwBusy = true; let created = null;
-            try {
-                const sa = await getSecAuth(); let user;
-                try {
-                    const cred = await sa.createUserWithEmailAndPassword(emailOf(key), pw);
-                    user = cred.user; created = user;
-                } catch (err) {
-                    if (err.code !== 'auth/email-already-in-use') throw err;
-                    // الحساب موجود مسبقاً: نحتاج كلمة مروره الحالية
-                    let cur = (await readStoredPw(key, fam)).pw;
-                    const tryIn = async p => (await sa.signInWithEmailAndPassword(emailOf(key), p)).user;
-                    try { if (!cur) throw {code: 'none'}; user = await tryIn(cur); }
-                    catch (e1) {
-                        const typed = prompt('الحساب موجود مسبقاً ولا يمكن قراءة كلمة مروره الحالية من الخزنة.\n\nإن كنت تعرف كلمة المرور الحالية للعائلة أدخلها هنا، وإلا اضغط إلغاء ثم استخدم «♻️ إعادة تفعيل الحساب»:');
-                        if (!typed) return;
-                        try { user = await tryIn(typed.trim()); } catch (e2) { alert('❌ كلمة المرور الحالية غير صحيحة.\n\nاستخدم «♻️ إعادة تفعيل الحساب».'); return; }
-                    }
-                    await user.updatePassword(pw);
-                }
-                const saved = await saveClaimAndVault(key, user.uid, pw); created = null;
-                audit('تفعيل كلمة مرور عائلة', '', key);
-                toast('✅ تم تفعيل الحساب\nكلمة المرور: ' + pw + '\n\nسلّمها للعائلة الآن' + (saved ? '' : ' (لم تُحفظ في الخزنة)') + '.');
-            } catch (err) {
-                if (created) { try { await created.delete(); } catch (e) {} } // تراجع كي لا يبقى حساب عالق
-                alert('❌ تعذر التفعيل: ' + (err.code || err.message));
-            }
-            finally { try { await (await getSecAuth()).signOut(); } catch (e) {} _pwBusy = false; loadPasswordsTable(); }
-        }
-
-        /* ♻️ إعادة تفعيل الحساب: يحذف حساب الدخول القديم + الربط + الخزنة، لتفعّل العائلة نفسها من جديد */
-        async function adminReactivate(key) {
-            if (isLimited) { alert('⛔ للمدير فقط.'); return; }
-            if (_pwBusy) return; const fam = famByKey(key); if (!fam) return;
-            if (!confirm('إعادة تفعيل حساب: ' + fam[1] + '\n\nسيتم حذف حساب الدخول القديم وكلمة مروره، وبعدها تستطيع العائلة التفعيل بنفسها من «أول مرة» (أو تعيّن لها كلمة مرور بزر 🔑).\n\nمتابعة؟')) return;
-            _pwBusy = true;
-            try {
-                const sa = await getSecAuth(), email = emailOf(key);
-                let cur = (await readStoredPw(key, fam)).pw, gone = false;
-                if (!cur) cur = (prompt('إن كنت تعرف كلمة المرور الحالية للحساب أدخلها (اختياري، اتركها فارغة إن لم تعرفها):') || '').trim();
-                if (cur) {
-                    try { const c = await sa.signInWithEmailAndPassword(email, cur); await c.user.delete(); gone = true; }
-                    catch (e) { if (e.code === 'auth/user-not-found') gone = true; else { alert('❌ تعذر حذف الحساب (كلمة المرور غير صحيحة).\n\n' + CONSOLE_HELP + email); return; } }
-                } else {
-                    try { const c = await sa.createUserWithEmailAndPassword(email, genPw() + 'x1'); await c.user.delete(); gone = true; } // لم يكن موجوداً أصلاً
-                    catch (e) { if (e.code === 'auth/email-already-in-use') { alert(CONSOLE_HELP + email + '\n\nثم اضغط «♻️ إعادة تفعيل الحساب» مرة أخرى.'); return; } throw e; }
-                }
-                if (gone) {
-                    const uid = claimUidOf(key), upd = {}; upd['pwvault/' + key] = null; if (uid) upd['claims/' + uid] = null;
-                    await rdb.ref().update(upd);
-                    if (uid && localDB.claims) delete localDB.claims[uid]; if (localDB.pwvault) delete localDB.pwvault[key];
-                    audit('إعادة تفعيل حساب عائلة', fam[1]);
-                    toast('✅ تمت إعادة التفعيل.\nيمكن للعائلة الآن التفعيل من صفحة «أول مرة»، أو اضغط «🔑 تفعيل كلمة المرور» لتعيين كلمة مرور لها.');
-                }
-            } catch (err) { alert('❌ تعذرت إعادة التفعيل: ' + (err.code || err.message)); }
-            finally { try { await (await getSecAuth()).signOut(); } catch (e) {} _pwBusy = false; loadPasswordsTable(); }
-        }
-
         function openAccountServiceAction(id, action) {
             if (ROLE !== 'super_admin' || !window.CAMP_RECOVERY_URL || !/^\d{9}$/.test(id)) return;
             if (!['set-password', 'reset-link', 'reveal'].includes(action)) return;
@@ -2518,35 +2348,25 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         }
 
         function loadPasswordsTable() {
-            const vault = localDB.pwvault || {}, tbody = document.querySelector('#passwordsTable tbody');
-            const hasVaultEntries = Object.values(vault).some(v => typeof v === 'string' && v.startsWith(VAULT_PRE));
-            if (!window.CAMP_RECOVERY_URL || hasVaultEntries) renderVaultPanel();
-            else { const vp = document.getElementById('vaultPanel'); if (vp) vp.innerHTML = '<h2 class="card-title">🔐 خدمة كلمات المرور المُدارة</h2><p>يتم إظهار كلمات المرور وتعيينها وإصدار روابط الاستعادة مباشرة عبر خدمة الحسابات بعد التحقق من كلمة مرور المدير.</p>'; }
+            const tbody = document.querySelector('#passwordsTable tbody');
             const q = (document.getElementById('pwSearch').value || '').trim().toLowerCase(); tbody.innerHTML = ''; let n = 0; const prow = [];
             const claimed = new Set(Object.values(localDB.claims || {}).map(c => c && safeKey(String(c.id))));
             getDB('db_families').forEach(fam => {
                 if (!fam || (q && !(String(fam[1]).toLowerCase().includes(q) || String(fam[2]).includes(q)))) return;
-                const cleanKey = safeKey(digitsOf(fam[2])), pw = vault[cleanKey] || vault[safeKey(fam[2])]; n++;
-                const active = !!pw || claimed.has(cleanKey);
-                let pwCell = '—';
-                if (pw) pwCell = String(pw).startsWith(VAULT_PRE)
-                    ? '<button class="btn btn-blue" style="margin:0;padding:3px 8px;font-size:11px;" onclick="revealPw(\'' + esc(cleanKey) + '\',this)">🔓 إظهار</button>'
-                    : '<span class="warn">⚠️ غير مشفرة</span>';
-                const bs = 'margin:0 2px;padding:4px 8px;font-size:11px;';
-                let btns = cleanKey ? '<button class="btn btn-green" style="' + bs + '" onclick="adminSetPw(\'' + esc(cleanKey) + '\')">🔑 تفعيل كلمة المرور</button><button class="btn btn-blue" style="' + bs + '" onclick="adminReactivate(\'' + esc(cleanKey) + '\')">♻️ إعادة تفعيل الحساب</button>' : '';
-                if (window.CAMP_RECOVERY_URL) {
+                const cleanKey = safeKey(digitsOf(fam[2])); n++;
+                const active = claimed.has(cleanKey);
+                let btns = '';
+                if (window.CAMP_RECOVERY_URL && /^\d{9}$/.test(cleanKey) && active) {
                     const actions = [['set-password', 'تعيين كلمة مرور'], ['reset-link', 'رابط الاستعادة']];
                     if (window.CAMP_ENABLE_PASSWORD_REVEAL) actions.push(['reveal', '🔓 إظهار كلمة المرور']);
-                    btns = /^\d{9}$/.test(cleanKey) && claimed.has(cleanKey) ? actions.map(([action, label]) =>
-                        '<button type="button" class="btn btn-blue" onclick="openAccountServiceAction(\'' + cleanKey + '\',\'' + action + '\')">' +
-                        label + '</button>').join(' ') : '';
+                    btns = actions.map(([action, label]) =>
+                        '<button type="button" class="btn btn-blue" style="margin:0 2px;padding:4px 8px;font-size:11px;" onclick="openAccountServiceAction(\'' + cleanKey + '\',\'' + action + '\')">' +
+                        label + '</button>').join(' ');
                 }
-                prow.push('<tr><td>' + n + '</td><td>' + esc(fam[2]) + '</td><td><strong>' + esc(fam[1]) + '</strong></td><td style="direction:ltr;font-weight:bold;">' + pwCell + '</td><td style="color:' + (active ? '#10b981' : '#64748b') + ';font-weight:bold;">' + (active ? '✅ مفعّل' : 'لم يفعّل') + '</td><td style="white-space:nowrap;">' + btns + '</td></tr>');
+                prow.push('<tr><td>' + n + '</td><td>' + esc(fam[2]) + '</td><td><strong>' + esc(fam[1]) + '</strong></td><td style="color:' + (active ? '#10b981' : '#64748b') + ';font-weight:bold;">' + (active ? '✅ مفعّل' : 'لم يفعّل') + '</td><td style="white-space:nowrap;">' + (btns || '—') + '</td></tr>');
             });
-            tbody.innerHTML = prow.join('');
-            if (!n) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">لا توجد نتائج.</td></tr>';
+            tbody.innerHTML = prow.join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد نتائج.</td></tr>';
         }
-
         function loadRequests() {
             let reqs = getDB('db_edit_requests'), tbody = document.querySelector('#requestsTable tbody'); tbody.innerHTML = '';
             reqs.forEach((req, index) => {
@@ -3309,7 +3129,7 @@ function refreshNow() {
     switchTab(a.id.split('-')[0], true);
     if (sc) sc.scrollTop = y;
 }
-const TAB_KEYS = {settings: ['db_families', 'config', 'db_passwords', 'pwvault', 'claims', 'db_audit', 'db_children', 'db_aids'], vulnerable: ['db_families', 'config'], families: ['db_families', 'config', 'db_aids'], aids: ['db_aids', 'db_families'], injured: ['db_injured'], orphans: ['db_orphans'], children: ['db_children', 'db_families'], chronic: ['db_chronic'], fund: ['db_fund'], stock: ['db_stock', 'config'], reports: [], ann: ['db_announcements'], requests: ['db_edit_requests', 'db_complaints', 'db_children_reqs', 'db_chronic_reqs', 'db_injured_reqs', 'db_orphans_reqs', 'db_families', 'db_reqlog']};
+const TAB_KEYS = {settings: ['db_families', 'config', 'claims', 'db_audit', 'db_children', 'db_aids'], vulnerable: ['db_families', 'config'], families: ['db_families', 'config', 'db_aids'], aids: ['db_aids', 'db_families'], injured: ['db_injured'], orphans: ['db_orphans'], children: ['db_children', 'db_families'], chronic: ['db_chronic'], fund: ['db_fund'], stock: ['db_stock', 'config'], reports: [], ann: ['db_announcements'], requests: ['db_edit_requests', 'db_complaints', 'db_children_reqs', 'db_chronic_reqs', 'db_injured_reqs', 'db_orphans_reqs', 'db_families', 'db_reqlog']};
 function refreshActive(key) {
     const a0 = document.querySelector('.tab-content.active-tab'), tk = a0 && TAB_KEYS[a0.id.split('-')[0]];
     if (key && tk && !tk.includes(key)) return; // تحديث لا يخص الصفحة المفتوحة
@@ -3865,8 +3685,8 @@ function loadDashboard() {
     const famIds = new Set(fams.map(fk)), covered = new Set();
     const aids = getDB('db_aids').filter(Boolean);
     aids.forEach(a => { const k = safeKey(digitsOf(a[1])); if (famIds.has(k)) covered.add(k); });
-    const claimed = new Set(Object.values(obj('claims')).map(c => c && safeKey(String(c.id)))), vault = obj('pwvault');
-    const isAct = f => claimed.has(fk(f)) || vault[fk(f)];
+    const claimed = new Set(Object.values(obj('claims')).map(c => c && safeKey(String(c.id))));
+    const isAct = f => claimed.has(fk(f));
     const FC = ['الكود', 'الاسم', 'رقم الهوية', 'القاطع', 'عدد الأفراد', 'الجوال'];
     const famRows = (list, extra) => list.map(f => ({k: fk(f), c: [f[40] || '-', f[1], f[2], f[0], f[26], f[5]].concat(extra ? [extra(f)] : [])}));
     const dbList = (key, open, ck) => { const labels = (EXPORT_SCHEMAS[key] || []).slice(0, 6); return {cols: labels, open, rows: () => getDB(key).filter(Boolean).map(r => ({k: ck ? ck(r) : '', c: labels.map((_, i) => formatCellForDB(key, i, r[i]))}))}; };
