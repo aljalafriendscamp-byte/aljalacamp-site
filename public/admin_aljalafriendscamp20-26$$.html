@@ -15,8 +15,17 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     
     <!-- مكتبة إكسل SheetJS -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="/assets/vendor/sheetjs/xlsx.full.min.js"></script>
     
+    <link rel="stylesheet" href="/assets/admin-settings.css">
+    <link rel="stylesheet" href="/assets/camp-admin-modern.css">
+    <script defer src="/assets/startup-r3.js"></script>
+    <script src="/assets/camp-recovery-config.js"></script>
+    <script defer src="/assets/admin-settings.js"></script>
+    <script defer src="/assets/admin-sectors.js"></script>
+    <script defer src="/assets/admin-subscriptions.js"></script>
+    <script defer src="/assets/admin-vulnerable.js"></script>
+    <script defer src="/assets/admin-family-history.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f1f5f9; color: #0f172a; }
@@ -551,12 +560,12 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
 
     </style>
 </head>
-<body>
+<body class="modern-admin">
     <div id="syncLoader" aria-hidden="true" style="display:none"><i></i></div>
     <div id="loginOverlay" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9999;">
         <form id="adminLoginForm">
-            <h2>⛺ دخول الإدارة</h2>
-            <p class="login-sub">نظام مخيم الأصدقاء الجلاء الموحد</p>
+            <h1 class="camp-login-name">مخيم الأصدقاء الجلاء</h1>
+            <p class="login-sub">دخول الإدارة</p>
             <div class="input-group"><label for="admEmail">البريد الإلكتروني</label><input type="email" id="admEmail" required autocomplete="username" style="direction:ltr"></div>
             <div class="input-group"><label for="admPass">كلمة المرور</label><div class="pw-wrap"><input type="password" id="admPass" required autocomplete="current-password"><button type="button" id="admPassToggle">إظهار</button></div></div>
             <div id="loginError" role="alert"></div>
@@ -567,9 +576,12 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
     <div class="admin-layout">
         <div id="menuOverlay" onclick="toggleMenu(false)"></div>
         <aside class="sidebar">
-            <h2>⛺ نظام المخيم الموحد</h2>
+            <h2>⛺ مخيم الأصدقاء الجلاء</h2>
             <div id="whoami"></div>
             <ul id="sidebarMenu">
+                <li id="nav-vulnerable" hidden onclick="switchTab('vulnerable')">الأسر الهشّة</li>
+                <li id="nav-family-history" hidden onclick="switchTab('family-history')">📋 سجل الأسرة</li>
+                <li id="nav-settings" onclick="switchTab('settings')">⚙️ الإعدادات</li>
                 <li id="nav-dashboard" onclick="switchTab('dashboard')" style="background-color:#7c3aed;font-weight:bold;">📊 لوحة المؤشرات</li>
                 <li id="nav-quick" onclick="switchTab('quick')" style="background-color:#0d9488;font-weight:bold;">⚡ توزيع سريع</li>
                 <li id="nav-search" onclick="switchTab('search')" style="background-color: #0284c7; font-weight: bold;">🔍 البحث الشامل</li>
@@ -593,6 +605,50 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             <button id="menuBtn" onclick="toggleMenu()" aria-label="القائمة">☰</button>
 
             <!-- لوحة المؤشرات -->
+            <section id="settings-tab" class="tab-content" aria-labelledby="settingsTitle">
+                <div class="header"><h1 id="settingsTitle">الإعدادات</h1></div>
+                <div class="card"><h2>مظهر لوحة الإدارة</h2>
+                    <label for="adminTheme">المظهر على هذا الجهاز</label>
+                    <select id="adminTheme"><option value="light">فاتح</option><option value="dark">ليلي</option><option value="system">حسب إعدادات الجهاز</option></select>
+                </div>
+                <div class="card"><h2>تفضيلات العمل على هذا الجهاز</h2><label for="startTab">صفحة البداية بعد الدخول</label><select id="startTab"><option value="dashboard">لوحة المؤشرات</option><option value="families">كشف الأسر</option><option value="requests">الطلبات</option><option value="aids">المساعدات</option></select><label for="rowSpacing">تباعد صفوف الكشوفات</label><select id="rowSpacing"><option value="normal">عادي</option><option value="compact">متقارب</option></select></div>
+                <div class="card" id="sectorSettings" hidden>
+                    <h2>القواطع</h2>
+                    <form id="sectorNameForm" onsubmit="saveSectorName(event)">
+                        <label for="sectorKey">القاطع</label>
+                        <select id="sectorKey" onchange="document.getElementById('sectorLabel').value = this.value ? sectorName(this.value) : ''"></select>
+                        <label for="sectorLabel">اسم العرض</label>
+                        <input id="sectorLabel" maxlength="60" required>
+                        <button class="btn btn-green" type="submit">حفظ القاطع</button>
+                    </form>
+                </div>
+                <div class="card"><h2>تغيير كلمة سر حسابي</h2>
+                    <form id="adminPasswordForm">
+                        <label for="adminCurrentPassword">كلمة السر الحالية</label><input id="adminCurrentPassword" type="password" autocomplete="current-password" required>
+                        <label for="adminNewPassword">كلمة السر الجديدة (8 خانات على الأقل)</label><input id="adminNewPassword" type="password" autocomplete="new-password" minlength="8" required>
+                        <label for="adminConfirmPassword">تأكيد كلمة السر الجديدة</label><input id="adminConfirmPassword" type="password" autocomplete="new-password" required>
+                        <button class="btn btn-green" type="submit">حفظ كلمة السر</button>
+                        <p id="adminPasswordStatus" role="status" aria-live="polite"></p>
+                    </form>
+                </div>
+            </section>
+            <section id="vulnerable-tab" class="tab-content" aria-labelledby="vulnerableTitle">
+                <div class="header"><h1 id="vulnerableTitle">الأسر الهشّة</h1></div>
+                <div class="card">
+                    <label for="vulnerableSearch">بحث بالاسم أو الهوية أو كود الأسرة</label>
+                    <input id="vulnerableSearch" type="search" oninput="renderVulnerable()">
+                    <button type="button" class="btn btn-blue" onclick="exportVulnerable()">تصدير النتائج</button>
+                    <label for="vulnerableImport">استيراد كشف الأسر الهشّة</label>
+                    <input id="vulnerableImport" type="file" accept=".xlsx,.xls" onchange="importVulnerable(event)">
+                    <div class="table-responsive">
+                        <table><thead><tr><th>الكود</th><th>الاسم</th><th>الهوية</th><th>القاطع</th><th>الأفراد</th><th>إجراءات</th></tr></thead>
+                            <tbody id="vulnerableRows"></tbody></table>
+                    </div>
+                </div>
+            </section>
+            <section id="family-history-tab" class="tab-content"><div class="header"><h1>سجل الأسرة</h1></div><div class="card">
+                    <form onsubmit="event.preventDefault();lookupFamilyHistory()"><label for="historyIdentity">رقم هوية ربّ الأسرة</label><div class="btnrow"><input id="historyIdentity" inputmode="numeric" required maxlength="9" dir="ltr" oninput="clearFamilyHistory()"><button class="btn btn-blue" type="submit">عرض السجل</button></div></form>
+                    <div id="historyResult" aria-live="polite"></div></div></section>
             <div id="dashboard-tab" class="tab-content">
                 <div class="header"><h1>📊 لوحة المؤشرات</h1><p id="dashStamp" style="color:#64748b;font-size:12px;margin-top:4px;"></p></div>
                 <div id="dashContent"></div>
@@ -697,7 +753,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                         <h2 class="card-title" style="color:#f59e0b;">📦 سجل المساعدات المستلمة</h2>
                         <div class="table-responsive"><table id="srAidsTbl"><thead><tr><th>نوع المساعدة</th><th>الكمية</th><th>ملاحظات</th></tr></thead><tbody></tbody></table></div>
                     </div>
-                    <div class="card" style="border-top-color:#8b5cf6;">
+                <div class="card" style="border-top-color:#8b5cf6;">
                         <h2 class="card-title" style="color:#8b5cf6;">🛡️ الأيتام، الإصابات والأمراض المزمنة</h2>
                         <div style="display:grid; grid-template-columns:1fr; gap:15px;">
                             <div><strong>الأيتام:</strong> <span id="srOrphans">-</span></div>
@@ -711,6 +767,10 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                             <div><strong>حركات الصندوق:</strong><div class="table-responsive" style="margin-top:5px;"><table id="srFundTbl"><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody></tbody></table></div></div>
                             <div><strong>الشكاوى والطلبات:</strong><div class="table-responsive" style="margin-top:5px;"><table id="srCompTbl"><thead><tr><th>التاريخ</th><th>الموضوع</th><th>التفاصيل</th></tr></thead><tbody></tbody></table></div></div>
                         </div>
+                    </div>
+                    <div class="card" style="border-top-color:#0f766e;">
+                        <h2 class="card-title" style="color:#0f766e;">📜 سجل الأسرة التاريخي</h2>
+                        <div id="searchHistory" aria-live="polite"></div>
                     </div>
                 </div>
             </div>
@@ -733,6 +793,10 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 <div class="card" style="border-top-color:#ef4444;">
                     <h2 class="card-title" style="color:#ef4444;">🩹 طلبات تسجيل الإصابات المعلقة</h2>
                     <div class="table-responsive"><table id="injuredReqTable"><thead><tr><th>#</th><th>هوية الأسرة</th><th>اسم المصاب</th><th>الهوية</th><th>نوع الإصابة</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
+                </div>
+                <div class="card" id="orphanRequestsPanel" hidden>
+                    <h2 class="card-title">طلبات تسجيل الأيتام</h2>
+                    <div class="table-responsive"><table id="orphanReqTable"><thead><tr><th>#</th><th>هوية الأسرة</th><th>الاسم</th><th>الهوية</th><th>الوصي</th><th>الجوال</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
                 </div>
                 <div class="card" style="border-top-color:#8b5cf6;">
                     <h2 class="card-title" style="color:#8b5cf6;">📩 صندوق الشكاوى والطلبات</h2>
@@ -802,6 +866,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                             <div class="input-group"><label>تعيل الاسرة امرأة؟</label><input type="text" id="f_38"></div>
                             <div class="input-group"><label>امرأة مرضعة/حامل؟</label><input type="text" id="f_39"></div>
                             <div class="input-group"><label>ملاحظات أخرى</label><input type="text" id="f_40"></div>
+                            <div class="input-group"><label for="f_41">عدد المصابين</label><input type="number" id="f_41" min="0" max="999" value="0"></div>
                         </div>
                         <button type="submit" class="btn btn-green">إضافة العائلة للكشف</button>
                     </form>
@@ -861,6 +926,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                             </div>
                             <div class="input-group"><label>ملاحظة</label><input type="text" id="a_5"></div>
                             <div class="input-group"><label>الكمية</label><input type="text" id="a_6" required></div>
+                            <div class="input-group"><label for="aidReceivedDate">تاريخ الاستلام</label><input type="date" id="aidReceivedDate"></div>
                         </div>
                         <button type="submit" class="btn btn-green">حفظ</button>
                     </form>
@@ -868,6 +934,8 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 <div class="card">
                     <div class="btn-group-tools">
                         <input type="text" id="aidsSearch" oninput="filterSimpleTable('aidsTable','aidsSearch')" placeholder="🔍 بحث بالاسم / الهوية / النوع..." style="flex:1;min-width:220px;padding:9px;border:2px solid #38bdf8;border-radius:6px;">
+                        <input type="date" id="aidFilterDate" aria-label="فلترة بتاريخ المساعدة" onchange="filterSimpleTable('aidsTable','aidsSearch')" style="width:auto;min-width:150px;padding:8px;border:1px solid #38bdf8;border-radius:6px;">
+                        <input type="text" id="aidFilterType" list="aidTypesGlobalList" aria-label="فلترة بنوع المساعدة" oninput="filterSimpleTable('aidsTable','aidsSearch')" placeholder="فلترة بنوع المساعدة..." style="width:auto;min-width:170px;padding:8px;border:1px solid #38bdf8;border-radius:6px;">
                         <input type="file" id="imp_aids" accept=".xlsx, .xls" style="display:none;" onchange="importExcel(event, 'db_aids', 6)">
                         <button class="btn btn-green" style="margin:0;" onclick="document.getElementById('imp_aids').click()">📤 استيراد إكسل</button>
                         <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('aidsTable', 'المساعدات.xlsx')">📥 تصدير إكسل</button>
@@ -891,6 +959,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                             <div class="input-group"><label>الجوال</label><input type="text" id="i_5"></div>
                             <div class="input-group"><label>ملاحظات</label><input type="text" id="i_6"></div>
                             <div class="input-group"><label>بقاعدة الأسر؟</label><input type="text" id="i_7" value="نعم"></div>
+                            <div class="input-group"><label for="i_8">هوية رب الأسرة المرتبطة</label><input id="i_8" inputmode="numeric" maxlength="9"></div>
                         </div>
                         <button type="submit" class="btn btn-green">إضافة</button>
                     </form>
@@ -923,6 +992,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                             <div class="input-group"><label>الوالد/ة الشهيد/ة</label><input type="text" id="o_7"></div>
                             <div class="input-group"><label>هوية الشهيد/ة</label><input type="text" id="o_8"></div>
                             <div class="input-group"><label>جوال</label><input type="text" id="o_9"></div>
+                            <div class="input-group"><label for="o_10">هوية رب الأسرة المرتبطة</label><input id="o_10" inputmode="numeric" maxlength="9"></div>
                         </div>
                         <button type="submit" class="btn btn-green">إضافة</button>
                     </form>
@@ -1077,6 +1147,9 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                     <div class="btn-group-tools">
                         <input type="text" id="subSearch" onkeyup="filterSubscribers()" placeholder="بحث عن عائلة أو هوية..." style="flex:1; padding:10px; border:2px solid #38bdf8; border-radius:4px; max-width:300px;">
                         <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('subscribersTable', 'دافعو_الاشتراك.xlsx')">📥 تصدير الكشف</button>
+                        <button type="button" class="btn btn-blue" onclick="exportSubscriptionMovements()">تصدير حركات الاشتراك</button>
+                        <label for="subscriptionImport">استيراد حركات الاشتراك</label>
+                        <input id="subscriptionImport" type="file" accept=".xlsx,.xls" onchange="importSubscriptionMovements(event)">
                         <button class="btn btn-green" style="margin:0;" onclick="loadSubscribers()">🔄 تحديث البيانات</button>
                     </div>
                     <div class="table-responsive">
@@ -1111,7 +1184,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             db_families: [], db_aids: [], db_injured: [], db_orphans: [],
             db_children: [], db_chronic: [], db_fund: [], db_stock: [], db_complaints: [],
             db_edit_requests: [], db_passwords: {}, pwvault: {},
-            db_children_reqs: {}, db_chronic_reqs: {}, db_injured_reqs: {},
+            db_children_reqs: {}, db_chronic_reqs: {}, db_injured_reqs: {}, db_orphans_reqs: {},
             db_reqlog: {}, db_audit: {}, db_announcements: {}, config: {}, claims: {}
         };
         
@@ -1187,7 +1260,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         }
         const CHRONIC_LABELS=['المريض','الهوية','الميلاد','الجنس','المرض','الدواء / ملاحظات','الجوال'];
         const INJ_LABELS=['اسم المصاب','الهوية','الميلاد','نوع ومكان الإصابة','الجوال','ملاحظات','بقاعدة الأسر؟'];
-        const REQ_LABEL={db_edit_requests:'تعديل بيانات',db_children:'إضافة / تعديل طفل',db_chronic:'إضافة مريض مزمن',db_injured:'تسجيل إصابة',db_complaints:'شكوى / طلب'};
+        const REQ_LABEL={db_edit_requests:'تعديل بيانات',db_children:'إضافة / تعديل طفل',db_chronic:'إضافة مريض مزمن',db_injured:'تسجيل إصابة',db_orphans:'تسجيل يتيم',db_complaints:'شكوى / طلب'};
         const LOCKED_IDX=[0,1,2,39];
         const ST_LABEL={pending:'قيد المراجعة',accepted:'تمت الموافقة',rejected:'مرفوض',answered:'تم الرد'};
         const ST_COLOR={pending:'#d97706',accepted:'#16a34a',rejected:'#dc2626',answered:'#2563eb'};
@@ -1200,7 +1273,49 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         function openModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modalBg').classList.add('show');}
         function closeModal(){document.getElementById('modalBg').classList.remove('show');}
         function downloadJSON(o,name){const b=new Blob([JSON.stringify(o,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
-        function audit(action,detail){try{rdb.ref('db_audit').push({t:Date.now(),u:(auth.currentUser&&auth.currentUser.email)||'',a:action,d:String(detail||'').slice(0,300)});}catch(e){}}
+        function recordFamilyHistory(id, action, detail, changes) {
+            const cleanId = digitsOf(id);
+            if (ROLE !== 'super_admin' || !/^\d{9}$/.test(cleanId)) return Promise.resolve();
+            const event = {t:Date.now(), u:auth.currentUser?.email || '', a:action, d:detail};
+            if (changes?.length) event.changes = changes;
+            return rdb.ref('family_history/' + cleanId).push(event)
+                .catch(() => toast('تم حفظ العملية، وتعذّر تسجيلها في سجل الأسرة.', 'warn'));
+        }
+        async function saveFamilyEdit(before, after, rows, keys, action) {
+            const fid = digitsOf(before[2]);
+            if (ROLE !== 'super_admin' || !/^\d{9}$/.test(fid) || fid !== digitsOf(after[2])) {
+                return saveDB('db_families', rows, keys);
+            }
+            const changes = diffFam(before, after)
+                .filter(({i}) => i !== 39 && i !== 41)
+                .map(({i, a, b}) => ({field:FAM_LABELS[i], before:a, after:b}));
+            const previousCount = String(before[41] ?? '');
+            const nextCount = String(after[41] ?? '');
+            if (previousCount !== nextCount) changes.push({field:'عدد المصابين', before:previousCount, after:nextCount});
+            if (!changes.length) return saveDB('db_families', rows, keys);
+
+            const eventPath = 'family_history/' + fid;
+            const eventKey = rdb.ref(eventPath).push().key;
+            const event = {t:Date.now(), u:auth.currentUser?.email || '', a:action, d:'', changes};
+            try {
+                await rdb.ref().update({db_families:rows, [eventPath + '/' + eventKey]:event});
+                localDB.db_families = rows;
+                schedulePublish(keys);
+                updateBadgeCount();
+            } catch (error) {
+                toast('تعذّر حفظ التعديل وسجل الأسرة.', 'warn');
+                throw error;
+            }
+        }
+        function audit(action, detail, familyId) {
+            const event = {
+                t: Date.now(), u: auth.currentUser?.email || '',
+                a: action, d: String(detail || '').slice(0, 300)
+            };
+            if (familyId) recordFamilyHistory(familyId, action, event.d);
+            try { rdb.ref('db_audit').push(event).catch(error => console.warn('audit', error.code)); }
+            catch (error) { console.warn('audit', error.code); }
+        }
         function logReq(rid,fid,ty,status,reason,title){
             if(!rid) return;
             const cur=obj('db_reqlog')[rid]||{fid:safeKey(digitsOf(fid)),ty:ty,d:today(),x:String(title||'').slice(0,80)};
@@ -1211,6 +1326,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const nv=(i,v)=>{v=toLatin(v==null?'':v).trim();if(i>=14&&i<=25&&v==='')v='0';if([4,10,13].includes(i))v=formatDateValue(v);return v;};
             const out=[];
             for(let i=0;i<40;i++){const a=nv(i,oldRow[i]),b=nv(i,newRow[i]);if(a!==b)out.push({i:i,a:a,b:b,locked:LOCKED_IDX.includes(i)});}
+            if(newRow[41]!==undefined){const a41=nv(41,oldRow[41]),b41=nv(41,newRow[41]);if(a41!==b41)out.push({i:41,a:a41,b:b41,locked:false});}
             return out;
         }
         function childrenOf(key){return getDB('db_children').filter(c=>c&&(safeKey(digitsOf(c[5]))===key||safeKey(digitsOf(c[8]))===key));}
@@ -1236,22 +1352,27 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const key=safeKey(digitsOf(fam[2]));
             const kids=childrenOf(key);
             const aids=getDB('db_aids').filter(a=>a&&digitsOf(a[1])===key);
-            const inj=getDB('db_injured').filter(i=>i&&digitsOf(i[1])===key);
+            const inj=getDB('db_injured').filter(i=>rowPortalKeys('db_injured',i).includes(key));
             const chr=getDB('db_chronic').filter(c=>c&&digitsOf(c[1])===key);
-            const orp=getDB('db_orphans').filter(o=>o&&(digitsOf(o[4])===key||digitsOf(o[7])===key));
+            const orp=getDB('db_orphans').filter(o=>rowPortalKeys('db_orphans',o).includes(key));
             const logs=Object.values(obj('db_reqlog')).filter(l=>l&&l.fid===key).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,10);
-            let h=kvTable(FAM_LABELS,fam);
+            let h=kvTable([...FAM_LABELS, 'عدد المصابين'], [sectorName(fam[0]), ...fam.slice(1, 40), fam[41] ?? '']);
             h+='<h4>👶 الأطفال المسجلون ('+kids.length+')</h4>'+miniTable(['الاسم','الهوية','الميلاد','العمر','الجنس','ملاحظات'],kids.map(c=>[c[0],c[1],c[2],ageOf(c[2]),c[3],c[9]]),'لا يوجد أطفال مسجلون');
             h+='<h4>📦 المساعدات المستلمة ('+aids.length+')</h4>'+miniTable(['النوع','الكمية','ملاحظة'],aids.map(a=>[a[3],a[5],smartNote(a[4])]),'لا توجد مساعدات');
             h+='<h4>🛡️ أيتام / مصابون / أمراض مزمنة</h4>'+miniTable(['النوع','الاسم','تفاصيل'],orp.map(o=>['يتيم',o[0],'الوصي: '+(o[3]||'-')]).concat(inj.map(i=>['مصاب',i[0],i[3]])).concat(chr.map(c=>['مزمن',c[0],c[4]])),'لا يوجد');
             h+='<h4>🧾 آخر الطلبات</h4>'+miniTable(['النوع','التاريخ','الحالة','ملاحظة'],logs.map(l=>[REQ_LABEL[l.ty]||l.ty,l.d,ST_LABEL[l.st]||l.st,l.r||'']),'لا توجد طلبات');
             return h;
         }
+        function familyAidButton(id) {
+            return '<button type="button" class="btn btn-green" onclick="closeModal();switchTab(\'quick\');quickShow(\''+digitsOf(id)+'\')">إضافة مساعدة</button>';
+        }
         function showFamilyByKey(key){
             const fam=famByKey(key); if(!fam){alert('❌ لم يتم العثور على الأسرة في القاعدة.');return;}
             const wa=waLink(fam[5],'السلام عليكم '+fam[1]+'، معك إدارة مخيم الأصدقاء الجلاء بخصوص: ');
-            openModal('<h3>👤 '+esc(fam[1])+' <small style="color:#64748b;">('+esc(fam[2])+' - '+esc(fam[0])+')</small></h3>'+familyHTML(fam)
-              +'<div class="btnrow"><button class="btn btn-blue" onclick="printFamily(\''+esc(key)+'\')">🖨 طباعة البطاقة</button>'
+            openModal('<h3>👤 '+esc(fam[1])+' <small style="color:#64748b;">('+esc(fam[2])+' - '+esc(sectorName(fam[0]))+')</small></h3>'+familyHTML(fam)
+              +'<div class="btnrow">'+familyAidButton(key)+'<button class="btn btn-blue" onclick="printFamily(\''+esc(key)+'\')">🖨 طباعة البطاقة</button>'
+              +(ROLE === 'super_admin' ? '<button type="button" class="btn btn-blue" onclick="openHistoryFor(\''+digitsOf(fam[2])+'\')">سجل الأسرة</button>' : '')
+              +vulnerableButton(fam)
               +(wa?'<a class="btn btn-green" target="_blank" rel="noopener" href="'+esc(wa)+'">💬 واتساب</a>':'')
               +'<button class="btn btn-red" onclick="closeModal()">إغلاق</button></div>');
         }
@@ -1260,7 +1381,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const w=window.open('','_blank'); if(!w){alert('اسمح بالنوافذ المنبثقة للطباعة.');return;}
             w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>بطاقة أسرة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;color:#0f172a}h1{text-align:center;margin:0;font-size:22px}h2{text-align:center;margin:4px 0 16px;font-size:14px;color:#475569;font-weight:normal}h4{margin:14px 0 6px}table{width:100%;border-collapse:collapse;margin-bottom:8px}td,th{border:1px solid #94a3b8;padding:6px;font-size:12px;text-align:right}th{background:#e2e8f0}@media print{body{padding:0}}</style></head><body><h1>⛺ مخيم الأصدقاء الجلاء</h1><h2>بطاقة بيانات أسرة · '+esc(new Date().toLocaleDateString('en-GB'))+'</h2>'+familyHTML(fam)+'</body></html>');
             w.document.close(); setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);
-            audit('طباعة بطاقة أسرة',fam[1]);
+            audit('طباعة بطاقة أسرة',fam[1],digitsOf(fam[2]));
         }
         function renderSrActions(fam){
             const key=safeKey(digitsOf(fam[2])), wa=waLink(fam[5],'السلام عليكم '+fam[1]+'، معك إدارة مخيم الأصدقاء الجلاء بخصوص: ');
@@ -1313,7 +1434,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         }
         function countBy(arr,fn){const m={};arr.forEach(x=>{let k=String(fn(x)||'').trim()||'غير محدد';m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
         function pendingTotal(){
-            return getDB('db_edit_requests').length+getDB('db_complaints').filter(c=>c&&!c[7]).length+Object.keys(obj('db_children_reqs')).length+Object.keys(obj('db_chronic_reqs')).length+Object.keys(obj('db_injured_reqs')).length;
+            return getDB('db_edit_requests').length+getDB('db_complaints').filter(c=>c&&!c[7]).length+Object.keys(obj('db_children_reqs')).length+Object.keys(obj('db_chronic_reqs')).length+Object.keys(obj('db_injured_reqs')).length+Object.keys(obj('db_orphans_reqs')).length;
         }
         function loadDashboard(){
             const fams=getDB('db_families').filter(Boolean), num=v=>parseInt(toLatin(v),10)||0;
@@ -1448,29 +1569,32 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const aids=getDB('db_aids').filter(a=>a&&digitsOf(a[1])===key), kids=childrenOf(key);
             box.innerHTML='<div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:14px;">'
               +'<div style="font-size:17px;font-weight:bold;">'+esc(f[1])+'</div>'
-              +'<div style="font-size:13px;color:#334155;margin-top:4px;">الهوية: '+esc(f[2])+' · القاطع: '+esc(f[0])+' · الأفراد: '+esc(f[26])+' · الجوال: '+esc(f[5])+' · أطفال مسجلون: '+kids.length+'</div></div>'
+              +'<div style="font-size:13px;color:#334155;margin-top:4px;">الهوية: '+esc(f[2])+' · القاطع: '+esc(sectorName(f[0]))+' · الأفراد: '+esc(f[26])+' · الجوال: '+esc(f[5])+' · أطفال مسجلون: '+kids.length+'</div></div>'
               +'<h4 style="margin:12px 0 6px;color:#0f766e;">آخر المساعدات ('+aids.length+')</h4>'+miniTable(['النوع','الكمية','ملاحظة'],aids.slice(-5).reverse().map(a=>[a[3],a[5],a[4]]),'لم تستلم أي مساعدة بعد')
-              +'<div class="form-grid" style="margin-top:12px;"><div class="input-group"><label>نوع المساعدة</label><input type="text" id="qType" list="qTypes" value="'+esc(_lastQType)+'" onkeydown="if(event.key===\'Enter\')quickRecord(\''+esc(key)+'\')"></div>'
-              +'<div class="input-group"><label>الكمية</label><input type="text" id="qQty" value="1"></div>'
+              +'<div class="form-grid" style="margin-top:12px;"><div class="input-group"><label>نوع المساعدة</label><input type="text" id="qType" list="qTypes" value="'+esc(_lastQType)+'" onkeydown="if(event.key===\'Enter\')quickRecord(\''+esc(key)+'\',this)"></div>'
+              +'<div class="input-group"><label>الكمية</label><input type="number" id="qQty" value="1" min="0.01" step="any"></div><div class="input-group"><label for="qDate">تاريخ الاستلام</label><input type="date" id="qDate" value="'+today()+'"></div>'
               +'<div class="input-group"><label>ملاحظة (اختياري)</label><input type="text" id="qNote"></div></div>'
-              +'<button class="btn btn-green" onclick="quickRecord(\''+esc(key)+'\')">✅ تسجيل الاستلام</button>';
+              +'<button class="btn btn-green" onclick="quickRecord(\''+esc(key)+'\',this)">✅ تسجيل الاستلام</button>';
             setTimeout(()=>{const e=document.getElementById('qType');if(e)e.focus();},50);
         }
-        function quickRecord(key){
+        function quickRecord(key, button){
+            if(button?.disabled) return;
             const f=famByKey(key); if(!f) return;
             const type=document.getElementById('qType').value.trim(), qty=document.getElementById('qQty').value.trim()||'1', note=document.getElementById('qNote').value.trim();
             if(!type){alert('اكتب نوع المساعدة.');return;}
+            const date = document.getElementById('qDate')?.value || today();
+            if (!(Number(qty)>0)) {toast('أدخل كمية أكبر من صفر.','warn');return;}
             const prev=getDB('db_aids').filter(a=>a&&digitsOf(a[1])===key&&String(a[3]).trim().toLowerCase()===type.toLowerCase());
             if(prev.length&&!confirm('⚠️ هذه الأسرة استلمت «'+type+'» سابقاً ('+prev.length+' مرة).\nهل تريد تسجيل استلام جديد؟')) return;
-            const row=[f[1],f[2],f[0],type,('['+today()+'] '+note).trim(),qty];
+            if(button) button.disabled=true;
+            const row=[f[1],f[2],f[0],type,('['+date+'] '+note).trim(),qty,f[40] || ''];
             appendDBRecord('db_aids',row,safeKey(digitsOf(f[2]))).then(()=>{
-                audit('تسجيل استلام',f[1]+' | '+type+' | '+qty);
+                audit('تسجيل استلام',f[1]+' | '+type+' | '+qty,digitsOf(f[2]));
                 _lastQType=type; _qLog.unshift(new Date().toLocaleTimeString('en-GB')+' — '+f[1]+' — '+type+' ('+qty+')');
                 loadQuick(); document.getElementById('qResult').innerHTML='<p style="color:#047857;font-weight:bold;">✅ تم تسجيل الاستلام للأسرة: '+esc(f[1])+'</p>';
                 document.getElementById('qSearch').value=''; document.getElementById('qSearch').focus();
-            }).catch(err=>alert('❌ تعذر تسجيل الاستلام: '+(err.message||err)));
+            }).catch(err=>alert('❌ تعذر تسجيل الاستلام: '+(err.message||err))).finally(()=>{if(button)button.disabled=false;});
         }
-
         /* ================= الإعلانات ================= */
         function loadAnn(){
             const set=new Set(); getDB('db_families').forEach(f=>{if(f&&f[0])set.add(String(f[0]).trim());});
@@ -1580,7 +1704,10 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 }
 
                 ROLE = role;
+                document.getElementById('nav-family-history').hidden = role !== 'super_admin';
+                document.getElementById('nav-vulnerable').hidden = role !== 'super_admin';
                 isLimited = (role === 'limited_admin');
+                document.getElementById('orphanRequestsPanel').hidden = isLimited;
                 synced = true;
                 document.getElementById('loginOverlay').style.display = 'none';
                 const _sl = document.getElementById('syncLoader'); if (_sl) _sl.style.display = 'block';
@@ -1658,7 +1785,8 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 if (isFirstLoad) {
                     isFirstLoad = false;
                     hideLoader();
-                    switchTab('dashboard');
+                    renderSectorSettings();
+                    switchTab(document.getElementById('startTab').value);
                     // مزامنة كاملة للبوابة مرة كل 6 ساعات كحد أقصى (كل تعديل ينشر سجله تلقائياً).
                     // يمكن إجراؤها يدوياً من زر «مزامنة بوابة العائلات» في القائمة.
                     (function () {
@@ -1684,7 +1812,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             let cReqs = Object.keys(localDB['db_children_reqs'] || {}).length;
             let chReqs = Object.keys(localDB['db_chronic_reqs'] || {}).length;
             let iReqs = Object.keys(localDB['db_injured_reqs'] || {}).length;
-            let total = reqs + comps + cReqs + chReqs + iReqs;
+            let total = reqs + comps + cReqs + chReqs + iReqs + Object.keys(obj('db_orphans_reqs')).length;
             let badge = document.getElementById('reqBadge');
             if (badge) {
                 if (total > 0) { badge.style.display = 'inline-block'; badge.innerText = total; } 
@@ -1694,7 +1822,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
 
         const _inboxProcessing = new Set();
         async function ingestInbox(inbox) {
-            const ok = ['db_edit_requests','db_complaints','db_children','db_chronic','db_injured'];
+            const ok = ['db_edit_requests','db_complaints','db_children','db_chronic','db_injured','db_orphans'];
             for (const fid of Object.keys(inbox || {})) for (const k of Object.keys(inbox[fid] || {})) {
                 const pathKey = fid + '/' + k;
                 if (_inboxProcessing.has(pathKey)) continue;
@@ -1711,7 +1839,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                     if (!ok.includes(it.type) || it.payload == null) continue;
                     const rid = fid + '_' + k;
                     let title = '';
-                    if (['db_children','db_chronic','db_injured'].includes(it.type)) {
+                    if (['db_children','db_chronic','db_injured','db_orphans'].includes(it.type)) {
                         await rdb.ref(it.type + '_reqs/' + rid).set({id: fid, payload: it.payload, date: it.date || ''});
                         if (!localDB[it.type + '_reqs']) localDB[it.type + '_reqs'] = {};
                         localDB[it.type + '_reqs'][rid] = {id: fid, payload: it.payload, date: it.date || ''};
@@ -1772,10 +1900,11 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const sec = String(f[0] || '').trim();
             return {
                 row: portalSafeRow(f),
+                sectorLabel: sectorName(f[0]),
                 aids: (idx ? (idx.aids.get(k) || []) : aids.filter(a => a && safeKey(digitsOf(a[1])) === k)).map(a => Array.from({length: 6}, (_, i) => i === 4 ? smartNote(a[i]) : (a[i] == null ? '' : a[i]))),
                 children: idx ? (idx.kids.get(k) || []) : children.filter(c => c && (safeKey(digitsOf(c[5])) === k || safeKey(digitsOf(c[8])) === k)),
-                orphans: idx ? (idx.orph.get(k) || []) : orphans.filter(orp => orp && (safeKey(digitsOf(orp[4])) === k || safeKey(digitsOf(orp[7])) === k)),
-                injured: idx ? (idx.inj.get(k) || []) : injured.filter(inj => inj && safeKey(digitsOf(inj[1])) === k),
+                orphans: idx ? (idx.orph.get(k) || []) : orphans.filter(orp => rowPortalKeys('db_orphans', orp).includes(k)),
+                injured: idx ? (idx.inj.get(k) || []) : injured.filter(inj => rowPortalKeys('db_injured', inj).includes(k)),
                 notes: anns.filter(a => !a.sec || a.sec === 'all' || String(a.sec).trim() === sec).sort((x, y) => (y.t || 0) - (x.t || 0)).slice(0, 3).map(a => ({ti: a.ti || '', tx: a.tx || '', t: a.t || 0})),
                 reqs: (idx ? (idx.logs.get(k) || []) : logs.filter(l => l.fid === k)).slice().sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 20).map(l => ({ty: REQ_LABEL[l.ty] || l.ty || '', d: l.d || '', st: l.st || 'pending', r: l.r || ''})),
                 msgs: famMsgsFor(f, k, children),
@@ -1792,8 +1921,8 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const addTo = (m, k, v) => { if (!k) return; let a = m.get(k); if (!a) m.set(k, a = []); if (a[a.length - 1] !== v) a.push(v); };
             aids.forEach(a => { if (a) addTo(idx.aids, safeKey(digitsOf(a[1])), a); });
             children.forEach(c => { if (!c) return; addTo(idx.kids, safeKey(digitsOf(c[5])), c); addTo(idx.kids, safeKey(digitsOf(c[8])), c); });
-            orphans.forEach(o => { if (!o) return; addTo(idx.orph, safeKey(digitsOf(o[4])), o); addTo(idx.orph, safeKey(digitsOf(o[7])), o); });
-            injured.forEach(x => { if (x) addTo(idx.inj, safeKey(digitsOf(x[1])), x); });
+            orphans.forEach(o => { rowPortalKeys('db_orphans', o).forEach(key => addTo(idx.orph, key, o)); });
+            injured.forEach(x => { rowPortalKeys('db_injured', x).forEach(key => addTo(idx.inj, key, x)); });
             logs.forEach(l => addTo(idx.logs, l.fid, l));
             const vk = (localDB.config && localDB.config.vaultPub) || '';
             const wanted = targetKeys && targetKeys.length ? new Set(targetKeys.map(safeKey)) : null;
@@ -1874,6 +2003,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         }
 
         function switchTab(tabName, silent) {
+            if (['family-history', 'vulnerable'].includes(tabName) && ROLE !== 'super_admin') return;
             if (!silent) {
                 toggleMenu(false);
                 document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active-tab', 'tab-enter'));
@@ -1885,15 +2015,18 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 const sc = document.querySelector('.content'); if (sc) sc.scrollTop = 0;
             }
             
+            if(tabName === 'settings') { renderSectorSettings(); }
+            if(tabName === 'vulnerable') { renderVulnerable(); }
             if(tabName === 'dashboard') { loadDashboard(); }
             if(tabName === 'quick') { loadQuick(); }
             if(tabName === 'ann') { loadAnn(); }
             if(tabName === 'quality') { loadQuality(); }
             if(tabName === 'audit') { loadAudit(); }
             if(tabName === 'requests') { loadRequests(); loadComplaints(); loadPendingAddRequests(); }
-            if(tabName === 'passwords') { loadPasswordsTable(); }
+            if(tabName === 'passwords') { warmAccountService(); loadPasswordsTable(); }
             if(tabName === 'families') { loadTable('db_families', 'familiesTable', 40); }
             if(tabName === 'aids') { 
+                const dt = document.getElementById('aidReceivedDate'); if (dt && !dt.value) dt.value = today();
                 loadTable('db_aids', 'aidsTable', 6); 
                 // تحديث القائمة المنسدلة الذكية
                 const types = new Set();
@@ -1919,6 +2052,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             if (!fam) { alert('❌ لم يتم العثور على أسرة بهذا الرقم أو الاسم في قاعدة الأسر.'); document.getElementById('globalSearchResult').classList.add('hidden'); return; }
             let famId = digitsOf(fam[2]);
             renderSrActions(fam);
+            if (typeof loadFamilyHistory === 'function') loadFamilyHistory(famId, document.getElementById('searchHistory'));
 
             let sumBox = document.getElementById('srSummary');
             sumBox.innerHTML = `<p><strong>الاسم رباعي:</strong> ${esc(fam[1])}</p><p><strong>رقم الهوية:</strong> ${esc(fam[2])}</p><p><strong>تاريخ الميلاد:</strong> ${esc(formatDateValue(fam[4]))}</p><p><strong>القاطع:</strong> ${esc(fam[0])}</p><p><strong>رقم الجوال:</strong> ${esc(fam[5])}</p><p><strong>عدد الأفراد:</strong> ${esc(fam[26])}</p><p><strong>نوع المسكن:</strong> ${esc(fam[31])}</p><p><strong>الحالة:</strong> ${esc(fam[32])}</p><p><strong>المهنة:</strong> ${esc(fam[33])}</p>`;
@@ -1933,9 +2067,9 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             if (aids.length) aids.forEach(a => { aTbody.innerHTML += `<tr><td>${esc(a[3])}</td><td>${esc(a[5])}</td><td>${esc(a[4])}</td></tr>`; });
             else aTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">لا توجد مساعدات مسجلة</td></tr>';
 
-            let orphans = getDB('db_orphans').filter(o => o && (digitsOf(o[4]) === famId || digitsOf(o[7]) === famId));
+            let orphans = getDB('db_orphans').filter(o => rowPortalKeys('db_orphans', o).includes(famId));
             document.getElementById('srOrphans').textContent = orphans.length ? orphans.map(o => o[0]).join(', ') : 'لا يوجد أيتام مسجلين';
-            let injured = getDB('db_injured').filter(i => i && digitsOf(i[1]) === famId);
+            let injured = getDB('db_injured').filter(i => rowPortalKeys('db_injured', i).includes(famId));
             document.getElementById('srInjured').textContent = injured.length ? injured.map(i => i[0] + ' (' + formatDateValue(i[2]) + ' - ' + i[3] + ')').join(', ') : 'لا يوجد إصابات مسجلة';
             let chronic = getDB('db_chronic').filter(ch => ch && digitsOf(ch[1]) === famId);
             document.getElementById('srChronic').textContent = chronic.length ? chronic.map(ch => ch[0] + ' - ' + ch[4]).join(' | ') : 'لا يوجد أمراض مزمنة مسجلة';
@@ -1969,12 +2103,13 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             render('childrenReqTable', 'db_children', [0, 2, 3, 9], 'لا توجد طلبات إضافة أو تعديل أطفال معلقة.');
             render('chronicReqTable', 'db_chronic', [0, 1, 4, 5], 'لا توجد طلبات أمراض مزمنة معلقة.');
             render('injuredReqTable', 'db_injured', [0, 1, 3, 5], 'لا توجد طلبات تسجيل إصابات معلقة.');
+            render('orphanReqTable', 'db_orphans', [0, 1, 3, 8], 'لا توجد طلبات تسجيل أيتام معلقة.');
             updateBadgeCount();
         }
 
         function viewAddReq(dbKey, reqKey) {
             const item = (localDB[dbKey + '_reqs'] || {})[reqKey]; if (!item) return;
-            const labels = dbKey === 'db_children' ? CHILD_LABELS : dbKey === 'db_chronic' ? CHRONIC_LABELS : INJ_LABELS;
+            const labels = dbKey === 'db_children' ? CHILD_LABELS : dbKey === 'db_chronic' ? CHRONIC_LABELS : EXPORT_SCHEMAS[dbKey];
             const p = item.payload || [], fam = famByKey(safeKey(digitsOf(item.id)));
             let warns = [];
             if (!fam) warns.push('⚠️ لا توجد أسرة بهذا الرقم في القاعدة.');
@@ -1984,7 +2119,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 const exist = getDB(dbKey).some((r, i) => r && digitsOf(r[1]) === pid && i !== editIdx);
                 if (exist) warns.push('⚠️ يوجد سجل مسجل مسبقاً بنفس رقم الهوية في هذا الكشف (تكرار).');
             }
-            let h = '<h3>' + (isEdit ? '✏ طلب تعديل بيانات طفل' : '➕ طلب إضافة طفل جديد') + ': ' + esc(p[0]) + '</h3>';
+            let h = '<h3>' + (isEdit ? '✏ طلب تعديل بيانات طفل' : '➕ ' + REQ_LABEL[dbKey]) + ': ' + esc(p[0]) + '</h3>';
             if (warns.length) h += '<p class="warn">' + warns.map(esc).join('<br>') + '</p>';
             if (isEdit && editIdx >= 0) {
                 const o = getDB(dbKey)[editIdx] || [];
@@ -1999,11 +2134,63 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             }
             h += '<p style="font-size:12px;color:#64748b;margin-top:8px;">تاريخ الطلب: ' + esc((item.date || '').split('T')[0] || '-') + '</p>';
             const wa = fam ? waLink(fam[5], 'السلام عليكم، معك إدارة مخيم الأصدقاء الجلاء بخصوص طلبك: ') : '';
-            h += '<div class="btnrow"><button class="btn btn-green" onclick="approveAddReq(\'' + dbKey + '\',\'' + esc(reqKey) + '\');closeModal();">✔ قبول</button><button class="btn btn-red" onclick="rejectAddReq(\'' + dbKey + '\',\'' + esc(reqKey) + '\');closeModal();">❌ رفض</button>' + (wa ? '<a class="btn btn-green" style="background:#25d366;" target="_blank" rel="noopener" href="' + esc(wa) + '">💬 واتساب</a>' : '') + '<button class="btn btn-blue" onclick="closeModal()">إغلاق</button></div>';
+            h += '<div class="btnrow"><button class="btn btn-green" onclick="approveAddReq(\'' + dbKey + '\',\'' + esc(reqKey) + '\');closeModal();">✔ قبول</button><button class="btn btn-red" onclick="rejectAddReq(\'' + dbKey + '\',\'' + esc(reqKey) + '\');">❌ رفض</button>' + (wa ? '<a class="btn btn-green" style="background:#25d366;" target="_blank" rel="noopener" href="' + esc(wa) + '">💬 واتساب</a>' : '') + '<button class="btn btn-blue" onclick="closeModal()">إغلاق</button></div>';
             openModal(h);
         }
 
+        const pendingOrphanApprovals = new Set();
+        async function approveOrphanRequest(reqKey) {
+            if (ROLE !== 'super_admin') return;
+            const item = obj('db_orphans_reqs')[reqKey];
+            const fid = digitsOf(item?.id);
+            const pid = digitsOf(item?.payload?.[1]);
+            if (!item || !/^\d{9}$/.test(pid) || !/^\d{9}$/.test(fid) || !famByKey(fid)) {
+                toast('تحقّق من هوية اليتيم ورب الأسرة قبل قبول الطلب.', 'warn');
+                return;
+            }
+            if (pendingOrphanApprovals.has(reqKey)) return;
+            pendingOrphanApprovals.add(reqKey);
+            const row = normalizeImportedRow('db_orphans', item.payload, 9);
+            row[9] = fid;
+            try {
+                const result = await rdb.ref('db_orphans').transaction(current => {
+                    const db = current || [];
+                    const matches = Object.values(db).filter(record => record && digitsOf(record[1]) === pid);
+                    if (matches.length) {
+                        const [match] = matches;
+                        return matches.length === 1 && row.every((value, i) => String(match[i] ?? '') === String(value)) ? db : undefined;
+                    }
+                    if (Array.isArray(db)) return db.concat([row]);
+                    const indices = Object.keys(db).map(Number).filter(Number.isSafeInteger);
+                    const nextIndex = indices.reduce((max, i) => Math.max(max, i), -1) + 1;
+                    return {...db, [nextIndex]:row};
+                });
+                if (!result.committed) {
+                    toast('يوجد سجل يتيم بهذه الهوية. راجع الكشف قبل قبول الطلب.', 'warn');
+                    return;
+                }
+                const decision = {...obj('db_reqlog')[reqKey], fid, ty:'db_orphans',
+                    d:obj('db_reqlog')[reqKey]?.d || today(), x:row[0], st:'accepted', r:'', ud:today()};
+                await rdb.ref().update({
+                    ['db_orphans_reqs/' + reqKey]:null,
+                    ['db_reqlog/' + reqKey]:decision
+                });
+                localDB.db_orphans = toRows(result.snapshot.val());
+                delete obj('db_orphans_reqs')[reqKey];
+                obj('db_reqlog')[reqKey] = decision;
+                audit('قبول طلب تسجيل يتيم', 'سجل اليتيم أضيف للكشف', fid);
+                schedulePublish([fid]);
+                loadPendingAddRequests();
+                toast('تم قبول طلب تسجيل اليتيم.');
+            } catch {
+                toast('تعذّر إكمال قبول الطلب. المحاولة مجددًا لا تضيف السجل نفسه مرتين.', 'warn');
+            } finally {
+                pendingOrphanApprovals.delete(reqKey);
+            }
+        }
+
         function approveAddReq(dbKey, reqKey) {
+            if (dbKey === 'db_orphans') return approveOrphanRequest(reqKey);
             const reqs = localDB[dbKey + '_reqs'] || {}, item = reqs[reqKey]; if (!item) return;
             const rawPayload = Array.from(item.payload || []), isEdit = isChildEdit(dbKey, rawPayload), editIdx = isEdit ? findChildIdx(rawPayload) : -1;
             const row = isEdit ? rawPayload.slice(0, 10) : rawPayload, fam = famByKey(safeKey(digitsOf(item.id)));
@@ -2011,27 +2198,53 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             if (isEdit && editIdx < 0 && !confirm('⚠️ لم يُعثر على سجل الطفل الأصلي. هل تريد إضافته كطفل جديد؟')) return;
             const pid = digitsOf(row[1]);
             if (pid && getDB(dbKey).some((r, i) => r && digitsOf(r[1]) === pid && i !== editIdx) && !confirm('⚠️ يوجد سجل بنفس رقم الهوية مسبقاً. هل تريد المتابعة رغم التكرار؟')) return;
+            if (dbKey === 'db_injured' && fam) row[7] = digitsOf(fam[2]);
             if (dbKey === 'db_children' && fam) { if (!row[4]) row[4] = fam[1]; if (!row[5]) row[5] = fam[2]; if (!row[6]) row[6] = fam[5]; } // ربط بسجل رب الأسرة
             const db = getDB(dbKey);
             if (isEdit && editIdx >= 0) { const old = db[editIdx] || []; db[editIdx] = row.map((v, i) => (v === '' || v == null) && old[i] != null ? old[i] : v); } else db.push(row);
             saveDB(dbKey, db);
             delete reqs[reqKey]; rdb.ref(dbKey + '_reqs/' + reqKey).remove();
             const opLbl = isEdit ? 'تعديل بيانات طفل' : REQ_LABEL[dbKey];
-            audit('قبول طلب ' + opLbl, (row[0] || '') + ' | أسرة ' + item.id);
+            audit('قبول طلب ' + opLbl, (row[0] || '') + ' | أسرة ' + item.id, digitsOf(item.id));
             logReq(reqKey, item.id, dbKey, 'accepted', '', (isEdit ? 'تعديل بيانات طفل: ' : '') + row[0]);
             loadPendingAddRequests(); alert(isEdit && editIdx >= 0 ? '✅ تمت الموافقة وتعديل بيانات الطفل بنجاح!' : '✅ تمت الموافقة وإضافة السجل للكشوفات بنجاح!');
         }
 
+        function confirmRequestRejection(onConfirm) {
+            openModal('<h3>تأكيد رفض الطلب</h3>'
+                + '<form id="rejectRequestForm">'
+                + '<div class="input-group"><label for="rejectReason">سبب الرفض (اختياري، يظهر للعائلة)</label>'
+                + '<textarea id="rejectReason" maxlength="300" rows="3"></textarea></div>'
+                + '<div class="btnrow"><button type="submit" class="btn btn-red">تأكيد الرفض</button>'
+                + '<button type="button" class="btn btn-blue" onclick="closeModal()">إلغاء</button></div></form>');
+            const reason = document.getElementById('rejectReason');
+            document.getElementById('rejectRequestForm').addEventListener('submit', event => {
+                event.preventDefault();
+                closeModal();
+                onConfirm(reason.value.trim());
+            }, {once: true});
+            reason.focus();
+        }
         function rejectAddReq(dbKey, reqKey) {
+            if (dbKey === 'db_orphans' && (ROLE !== 'super_admin' || pendingOrphanApprovals.has(reqKey))) return;
             const reqs = localDB[dbKey + '_reqs'] || {}, item = reqs[reqKey]; if (!item) return;
-            const why = prompt('سبب الرفض (يظهر للعائلة في بوابتها، يمكن تركه فارغاً):', ''); if (why === null) return;
-            delete reqs[reqKey]; rdb.ref(dbKey + '_reqs/' + reqKey).remove();
-            audit('رفض طلب ' + (isChildEdit(dbKey, item.payload) ? 'تعديل بيانات طفل' : REQ_LABEL[dbKey]), (item.payload && item.payload[0] || '') + ' | أسرة ' + item.id + (why ? ' | ' + why : ''));
-            logReq(reqKey, item.id, dbKey, 'rejected', why, (isChildEdit(dbKey, item.payload) ? 'تعديل بيانات طفل: ' : '') + (item.payload && item.payload[0] || ''));
-            loadPendingAddRequests();
+            confirmRequestRejection(why => {
+                const currentRequests = localDB[dbKey + '_reqs'] || {};
+                const current = currentRequests[reqKey];
+                if (!current || current.id !== item.id) { toast('الطلب لم يعد متاحًا للمراجعة.'); return; }
+                delete currentRequests[reqKey]; rdb.ref(dbKey + '_reqs/' + reqKey).remove();
+                audit('رفض طلب ' + (isChildEdit(dbKey, item.payload) ? 'تعديل بيانات طفل' : REQ_LABEL[dbKey]), (item.payload && item.payload[0] || '') + ' | أسرة ' + item.id + (why ? ' | ' + why : ''), item.id);
+                logReq(reqKey, item.id, dbKey, 'rejected', why, (isChildEdit(dbKey, item.payload) ? 'تعديل بيانات طفل: ' : '') + (item.payload && item.payload[0] || ''));
+                loadPendingAddRequests();
+            });
         }
 
-        let _secAuth = null, _pwBusy = false, _vaultPriv = null;
+        let _secAuth = null, _pwBusy = false, _vaultPriv = null, _lastAccountWarmup = -Infinity;
+        function warmAccountService() {
+            if (isLimited || !window.CAMP_RECOVERY_URL || performance.now() - _lastAccountWarmup < 15 * 60_000) return;
+            _lastAccountWarmup = performance.now();
+            try { fetch(new URL('/healthz', window.CAMP_RECOVERY_URL), {mode:'no-cors', credentials:'omit'}).catch(() => {}); } catch {}
+        }
         async function getSecAuth() {
             if (!_secAuth) { const app = firebase.apps.find(x => x.name === 'sec') || firebase.initializeApp(firebaseConfig, 'sec'); _secAuth = app.auth(); await _secAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); }
             return _secAuth;
@@ -2104,7 +2317,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             try {
                 const p = await vaultDecrypt((localDB.pwvault || {})[key]);
                 if (p == null) { alert('لا توجد كلمة مرور محفوظة لهذه الأسرة.'); return; }
-                el.textContent = p; audit('عرض كلمة مرور', key);
+                el.textContent = p; audit('عرض كلمة مرور', '', key);
                 setTimeout(() => { el.textContent = '🔓 إظهار'; }, 10000);
             } catch (e) {
                 if (e && e.message === 'locked') alert('🔒 حمّل ملف المفتاح السري أولاً (زر «تحميل المفتاح السري»).');
@@ -2175,7 +2388,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                     await user.updatePassword(pw);
                 }
                 const saved = await saveClaimAndVault(key, user.uid, pw); created = null;
-                audit('تفعيل كلمة مرور عائلة', fam[1]);
+                audit('تفعيل كلمة مرور عائلة', '', key);
                 toast('✅ تم تفعيل الحساب\nكلمة المرور: ' + pw + '\n\nسلّمها للعائلة الآن' + (saved ? '' : ' (لم تُحفظ في الخزنة)') + '.');
             } catch (err) {
                 if (created) { try { await created.delete(); } catch (e) {} } // تراجع كي لا يبقى حساب عالق
@@ -2212,8 +2425,61 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             finally { try { await (await getSecAuth()).signOut(); } catch (e) {} _pwBusy = false; loadPasswordsTable(); }
         }
 
+        function openAccountServiceAction(id, action) {
+            if (ROLE !== 'super_admin' || !window.CAMP_RECOVERY_URL || !/^\d{9}$/.test(id)) return;
+            if (!['set-password', 'reset-link', 'reveal'].includes(action)) return;
+            const titles = {'set-password':'تعيين كلمة المرور', 'reset-link':'إنشاء رابط استعادة', reveal:'إظهار كلمة المرور المُدارة'};
+            openModal('<h3>' + titles[action] + '</h3><p>هوية رب الأسرة ' + id + '</p>'
+                + '<form id="accountServiceForm"><label for="accountAdminPassword">كلمة مرور المدير الحالية</label>'
+                + '<input id="accountAdminPassword" type="password" autocomplete="current-password" required>'
+                + (action === 'set-password' ? '<label for="accountNewPassword">كلمة مرور الأسرة الجديدة</label>'
+                    + '<input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" required>' : '')
+                + '<button type="submit" class="btn btn-green">تأكيد</button>'
+                + '<button type="button" class="btn btn-blue" onclick="closeModal()">إغلاق</button>'
+                + '<p id="accountServiceStatus" role="status"></p><input id="accountServiceResult" readonly hidden aria-label="نتيجة العملية"></form>');
+            const form = document.getElementById('accountServiceForm');
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                const button = form.querySelector('button[type="submit"]');
+                const status = form.querySelector('#accountServiceStatus');
+                const output = form.querySelector('#accountServiceResult');
+                const user = auth.currentUser;
+                if (!user?.email || ROLE !== 'super_admin' || button.disabled) return;
+                button.disabled = true;
+                output.hidden = true;
+                output.value = '';
+                status.textContent = 'جارٍ تنفيذ العملية…';
+                const slowTimer = setTimeout(() => { status.textContent = 'لسّه بنستنى ردّ خدمة الحسابات (قد تستغرق أول عملية دقيقة واحدة)…'; }, 8000);
+                try {
+                    const credential = firebase.auth.EmailAuthProvider.credential(user.email, form.querySelector('#accountAdminPassword').value);
+                    await user.reauthenticateWithCredential(credential);
+                    const data = {id};
+                    if (action === 'set-password') data.password = form.querySelector('#accountNewPassword').value;
+                    const result = await campAccountRequest('admin/' + action, data, await user.getIdToken(true));
+                    form.reset();
+                    if (result.link || result.password) {
+                        output.value = result.link || result.password;
+                        output.hidden = false;
+                        output.select();
+                    }
+                    audit(titles[action], '', id);
+                    status.textContent = action === 'set-password' ? 'تم تعيين كلمة المرور للحساب الحالي.' : 'تم تجهيز النتيجة.';
+                } catch (error) {
+                    const messages = {account:'تعذّر العثور على حساب قائم مرتبط بهوية الأسرة.',
+                        unavailable:'ما في كلمة مرور محفوظة لدى خدمة الحسابات.',
+                        password:'اختَر كلمة مرور فيها حروف وأرقام وطولها ٨ إلى ٦٤ خانة.',
+                        reauthenticate:'أعد التحقق من حساب الإدارة.'};
+                    status.textContent = messages[error.message] || 'تعذّر تنفيذ العملية أو تأكيد نتيجتها. راجع الحساب قبل إعادة المحاولة.';
+                } finally {
+                    clearTimeout(slowTimer);
+                    form.querySelector('#accountAdminPassword').value = '';
+                    button.disabled = false;
+                }
+            });
+        }
+
         function loadPasswordsTable() {
-            renderVaultPanel();
+            if (!window.CAMP_RECOVERY_URL) renderVaultPanel();
             const vault = localDB.pwvault || {}, tbody = document.querySelector('#passwordsTable tbody');
             const q = (document.getElementById('pwSearch').value || '').trim().toLowerCase(); tbody.innerHTML = ''; let n = 0; const prow = [];
             const claimed = new Set(Object.values(localDB.claims || {}).map(c => c && safeKey(String(c.id))));
@@ -2222,11 +2488,18 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 const cleanKey = safeKey(digitsOf(fam[2])), pw = vault[cleanKey] || vault[safeKey(fam[2])]; n++;
                 const active = !!pw || claimed.has(cleanKey);
                 let pwCell = '—';
-                if (pw) pwCell = String(pw).startsWith(VAULT_PRE)
+                if (!window.CAMP_RECOVERY_URL && pw) pwCell = String(pw).startsWith(VAULT_PRE)
                     ? '<button class="btn btn-blue" style="margin:0;padding:3px 8px;font-size:11px;" onclick="revealPw(\'' + esc(cleanKey) + '\',this)">🔓 إظهار</button>'
                     : '<span class="warn">⚠️ غير مشفرة</span>';
                 const bs = 'margin:0 2px;padding:4px 8px;font-size:11px;';
-                const btns = cleanKey ? '<button class="btn btn-green" style="' + bs + '" onclick="adminSetPw(\'' + esc(cleanKey) + '\')">🔑 تفعيل كلمة المرور</button><button class="btn btn-blue" style="' + bs + '" onclick="adminReactivate(\'' + esc(cleanKey) + '\')">♻️ إعادة تفعيل الحساب</button>' : '';
+                let btns = cleanKey ? '<button class="btn btn-green" style="' + bs + '" onclick="adminSetPw(\'' + esc(cleanKey) + '\')">🔑 تفعيل كلمة المرور</button><button class="btn btn-blue" style="' + bs + '" onclick="adminReactivate(\'' + esc(cleanKey) + '\')">♻️ إعادة تفعيل الحساب</button>' : '';
+                if (window.CAMP_RECOVERY_URL) {
+                    const actions = [['set-password', 'تعيين كلمة مرور'], ['reset-link', 'رابط الاستعادة']];
+                    if (window.CAMP_ENABLE_PASSWORD_REVEAL) actions.push(['reveal', 'إظهار كلمة المرور المُدارة']);
+                    btns = /^\d{9}$/.test(cleanKey) && claimed.has(cleanKey) ? actions.map(([action, label]) =>
+                        '<button type="button" class="btn btn-blue" onclick="openAccountServiceAction(\'' + cleanKey + '\',\'' + action + '\')">' +
+                        label + '</button>').join(' ') : '';
+                }
                 prow.push('<tr><td>' + n + '</td><td>' + esc(fam[2]) + '</td><td><strong>' + esc(fam[1]) + '</strong></td><td style="direction:ltr;font-weight:bold;">' + pwCell + '</td><td style="color:' + (active ? '#10b981' : '#64748b') + ';font-weight:bold;">' + (active ? '✅ مفعّل' : 'لم يفعّل') + '</td><td style="white-space:nowrap;">' + btns + '</td></tr>');
             });
             tbody.innerHTML = prow.join('');
@@ -2251,10 +2524,10 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const all = diffFam(fam, nd), real = all.filter(d => !d.locked), locked = all.filter(d => d.locked && d.i !== 39);
             let h = '<h3>📝 طلب تعديل: ' + esc(fam[1]) + ' <small style="color:#64748b;">(' + esc(fam[2]) + ' - ' + esc(fam[0]) + ')</small></h3><p style="font-size:12px;color:#64748b;">تاريخ الطلب: ' + esc(req.date) + '</p>';
             if (!real.length) h += '<p class="warn">لا توجد تغييرات فعلية في هذا الطلب.</p>';
-            else h += '<table><thead><tr><th>الحقل</th><th>القيمة الحالية</th><th>القيمة المطلوبة</th></tr></thead><tbody>' + real.map(d => '<tr class="chg"><td><strong>' + esc(FAM_LABELS[d.i]) + '</strong></td><td class="old">' + esc(d.a || '—') + '</td><td class="new">' + esc(d.b || '—') + '</td></tr>').join('') + '</tbody></table>';
+            else h += '<table><thead><tr><th>الحقل</th><th>القيمة الحالية</th><th>القيمة المطلوبة</th></tr></thead><tbody>' + real.map(d => '<tr class="chg"><td><strong>' + esc(d.i === 41 ? 'عدد المصابين' : FAM_LABELS[d.i]) + '</strong></td><td class="old">' + esc(d.a || '—') + '</td><td class="new">' + esc(d.b || '—') + '</td></tr>').join('') + '</tbody></table>';
             if (locked.length) h += '<p class="warn" style="margin-top:8px;">🔒 تم تجاهل محاولة تغيير حقول مقفلة: ' + locked.map(d => esc(FAM_LABELS[d.i])).join('، ') + '</p>';
             const wa = waLink(fam[5], 'السلام عليكم ' + fam[1] + '، معك إدارة مخيم الأصدقاء الجلاء بخصوص طلب تعديل بياناتك: ');
-            h += '<div class="btnrow"><button class="btn btn-green" onclick="approveRequest(' + index + ');closeModal();">✔ موافقة</button><button class="btn btn-red" onclick="rejectRequest(' + index + ');closeModal();">❌ رفض</button>' + (wa ? '<a class="btn btn-green" style="background:#25d366;" target="_blank" rel="noopener" href="' + esc(wa) + '">💬 واتساب</a>' : '') + '<button class="btn btn-blue" onclick="showFamilyByKey(\'' + esc(safeKey(digitsOf(fam[2]))) + '\')">👁 بطاقة الأسرة</button><button class="btn btn-blue" style="background:#64748b;" onclick="closeModal()">إغلاق</button></div>';
+            h += '<div class="btnrow"><button class="btn btn-green" onclick="approveRequest(' + index + ');closeModal();">✔ موافقة</button><button class="btn btn-red" onclick="rejectRequest(' + index + ');">❌ رفض</button>' + (wa ? '<a class="btn btn-green" style="background:#25d366;" target="_blank" rel="noopener" href="' + esc(wa) + '">💬 واتساب</a>' : '') + '<button class="btn btn-blue" onclick="showFamilyByKey(\'' + esc(safeKey(digitsOf(fam[2]))) + '\')">👁 بطاقة الأسرة</button><button class="btn btn-blue" style="background:#64748b;" onclick="closeModal()">إغلاق</button></div>';
             openModal(h);
         }
 
@@ -2268,25 +2541,54 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             if(!shown) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">لا يوجد شكاوى جديدة.</td></tr>`;
         }
 
-        function approveRequest(index) {
+        async function approveRequest(index) {
             let reqs = getDB('db_edit_requests'), req = reqs[index], families = getDB('db_families'); if (!req) return;
             let fIndex = families.findIndex(f => f && safeKey(digitsOf(f[2])) === safeKey(digitsOf(req.id)));
             if (fIndex < 0) { toast('⚠️ لم يتم العثور على الأسرة في القاعدة، لا يمكن تطبيق الطلب.'); return; }
             const old = families[fIndex], nd = Array.from({length: 40}, (_, i) => (req.newData && req.newData[i] != null ? req.newData[i] : ''));
+            if (req.newData && req.newData[41] !== undefined) nd[41] = req.newData[41];
             const n = diffFam(old, nd).filter(d => !d.locked).length;
             if (!confirm('تطبيق ' + n + ' تعديل على بيانات أسرة: ' + old[1] + '؟')) return;
             LOCKED_IDX.forEach(i => { nd[i] = old[i] == null ? '' : old[i]; }); // القاطع والاسم والهوية والملاحظات الداخلية لا تتغير
-            if (old[40]) nd[40] = old[40]; families[fIndex] = nd; saveDB('db_families', families);
+            for (let i = 40; i < old.length; i++) if (i !== 41 || nd[41] === undefined) nd[i] = old[i];
+            const updatedFamilies = families.slice();
+            updatedFamilies[fIndex] = nd;
+            try {
+                await saveFamilyEdit(old, nd, updatedFamilies, [digitsOf(old[2])], 'قبول طلب تعديل');
+            } catch {
+                if (localDB.db_families === updatedFamilies) localDB.db_families = families;
+                return;
+            }
             audit('قبول طلب تعديل', old[1] + ' | ' + n + ' حقل');
             logReq(req.rid, req.id, 'db_edit_requests', 'accepted', '', 'تعديل بيانات الأسرة');
-            reqs.splice(index, 1); saveDB('db_edit_requests', reqs); switchTab('requests');
+            const pending = getDB('db_edit_requests');
+            const currentIndex = pending.findIndex(candidate => candidate && (req.rid
+                ? candidate.rid === req.rid && candidate.id === req.id
+                : candidate === req));
+            if (currentIndex >= 0) {
+                const remaining = pending.slice();
+                remaining.splice(currentIndex, 1);
+                try {
+                    await saveDB('db_edit_requests', remaining);
+                } catch {
+                    if (localDB.db_edit_requests === remaining) localDB.db_edit_requests = pending;
+                    return;
+                }
+            }
+            switchTab('requests');
         }
         function rejectRequest(index) {
-            let reqs = getDB('db_edit_requests'), req = reqs[index]; if (!req) return;
-            const why = prompt('سبب الرفض (يظهر للعائلة في بوابتها، يمكن تركه فارغاً):', ''); if (why === null) return;
-            audit('رفض طلب تعديل', req.name + (why ? ' | ' + why : ''));
-            logReq(req.rid, req.id, 'db_edit_requests', 'rejected', why, 'تعديل بيانات الأسرة');
-            reqs.splice(index, 1); saveDB('db_edit_requests', reqs); switchTab('requests');
+            const req = getDB('db_edit_requests')[index]; if (!req) return;
+            confirmRequestRejection(why => {
+                const reqs = getDB('db_edit_requests');
+                const currentIndex = reqs.findIndex(candidate => candidate && (req.rid
+                    ? candidate.rid === req.rid && candidate.id === req.id
+                    : candidate === req));
+                if (currentIndex < 0) { toast('الطلب لم يعد متاحًا للمراجعة.'); return; }
+                audit('رفض طلب تعديل', req.name + (why ? ' | ' + why : ''), req.id);
+                logReq(req.rid, req.id, 'db_edit_requests', 'rejected', why, 'تعديل بيانات الأسرة');
+                reqs.splice(currentIndex, 1); saveDB('db_edit_requests', reqs); switchTab('requests');
+            });
         }
         function answerComplaint(index) {
             let comps = getDB('db_complaints'), c = comps[index]; if (!c) return;
@@ -2296,12 +2598,12 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const rid = c[6] || ('c' + Date.now()); c[6] = rid; c[7] = 'تم الرد';
             saveDB('db_complaints', comps);
             logReq(rid, c[2], 'db_complaints', 'answered', msg.trim(), c[4]);
-            audit('رد على شكوى', c[1] + ' | ' + c[4]);
+            audit('رد على شكوى', c[1] + ' | ' + c[4], digitsOf(c[2]));
             switchTab('requests');
         }
         function deleteComplaint(index) {
             if (isLimited) { alert('⛔ ليست لديك صلاحية الحذف.'); return; }
-            if(confirm('حذف الشكوى؟')) { let comps = getDB('db_complaints'); const c = comps[index]; comps.splice(index, 1); saveDB('db_complaints', comps); audit('حذف شكوى', c && (c[1] + ' | ' + c[4])); switchTab('requests'); }
+            if(confirm('حذف الشكوى؟')) { let comps = getDB('db_complaints'); const c = comps[index]; comps.splice(index, 1); saveDB('db_complaints', comps); audit('حذف شكوى', c && (c[1] + ' | ' + c[4]), c && digitsOf(c[2])); switchTab('requests'); }
         }
 
         function addRecord(e, dbKey, inputPrefix, fieldCount) {
@@ -2311,15 +2613,40 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             row = normalizeImportedRow(dbKey, row, fieldCount);
             if (dbKey === 'db_children') { const w = linkChildRow(row); if (w && !confirm(w)) return; }
             if (dbKey === 'db_families' && db.some(f => f && digitsOf(f[2]) === digitsOf(row[2])) && !confirm('⚠️ توجد أسرة بنفس رقم الهوية مسبقاً. هل تريد الإضافة رغم التكرار؟')) return;
-            const portalKey = (dbKey === 'db_families' ? safeKey(digitsOf(row[2])) : dbKey === 'db_aids' ? safeKey(digitsOf(row[1])) : dbKey === 'db_children' ? safeKey(digitsOf(row[5])) || safeKey(digitsOf(row[8])) : dbKey === 'db_injured' || dbKey === 'db_chronic' ? safeKey(digitsOf(row[1])) : dbKey === 'db_orphans' ? (safeKey(digitsOf(row[4])) || safeKey(digitsOf(row[7]))) : '');
+            if (!validateLinkedFamily(dbKey, row)) return;
+            const [portalKey] = rowPortalKeys(dbKey, row);
             const done = dbKey === 'db_fund' ? saveDB(dbKey, getDB(dbKey).concat([row])) : appendDBRecord(dbKey, row, portalKey);
-            done.then(()=>{ audit('إضافة سجل', dbKey + ' | ' + (row[0] || row[1] || '')); if(dbKey !== 'db_fund') e.target.reset(); else { document.getElementById('fu_3').value=''; document.getElementById('fu_4').value=''; document.getElementById('fu_5').value=''; } refreshNow(); }).catch(err=>alert('❌ تعذر حفظ السجل: '+(err.message||err)));
+            done.then(()=>{ audit('إضافة سجل', dbKey + ' | ' + (row[0] || row[1] || ''), portalKey); if(dbKey !== 'db_fund') e.target.reset(); else { document.getElementById('fu_3').value=''; document.getElementById('fu_4').value=''; document.getElementById('fu_5').value=''; } refreshNow(); }).catch(err=>alert('❌ تعذر حفظ السجل: '+(err.message||err)));
         }
 
-        function addFamily(e) { addRecord(e, 'db_families', 'f', 40); }
-        function addAid(e) { addRecord(e, 'db_aids', 'a', 6); }
-        function addInjured(e) { addRecord(e, 'db_injured', 'i', 7); }
-        function addOrphan(e) { addRecord(e, 'db_orphans', 'o', 9); }
+        function addFamily(e) {
+            e.preventDefault();
+            let db = getDB('db_families'), row = [];
+            for (let i = 1; i <= 40; i++) { let el = document.getElementById('f_' + i); row.push(el ? el.value : ''); }
+            row = normalizeImportedRow('db_families', row, 40);
+            const injuredVal = toLatin(document.getElementById('f_41')?.value || '').trim();
+            if (injuredVal && !/^\d{1,3}$/.test(injuredVal)) { toast('أدخل عدد المصابين من 0 إلى 999.', 'warn'); return; }
+            row[40] = '';
+            row[41] = injuredVal === '' ? '' : Number(injuredVal);
+            if (db.some(f => f && digitsOf(f[2]) === digitsOf(row[2])) && !confirm('⚠️ توجد أسرة بنفس رقم الهوية مسبقاً. هل تريد الإضافة رغم التكرار؟')) return;
+            const [portalKey] = rowPortalKeys('db_families', row);
+            appendDBRecord('db_families', row, portalKey).then(()=>{ audit('إضافة أسرة', row[1] || row[2], portalKey); e.target.reset(); refreshNow(); }).catch(err=>alert('❌ تعذر حفظ السجل: '+(err.message||err)));
+        }
+        function addAid(e) {
+            e.preventDefault();
+            let row = [];
+            for (let i = 1; i <= 6; i++) { let el = document.getElementById('a_' + i); row.push(el ? el.value : ''); }
+            row = normalizeImportedRow('db_aids', row, 6);
+            const date = document.getElementById('aidReceivedDate')?.value || '';
+            if (date) row[4] = ('[' + date + '] ' + (row[4] || '')).trim();
+            const fam = famByKey(safeKey(digitsOf(row[1])));
+            if (fam && fam[40]) row[6] = fam[40];
+            if (!validateLinkedFamily('db_aids', row)) return;
+            const [portalKey] = rowPortalKeys('db_aids', row);
+            appendDBRecord('db_aids', row, portalKey).then(()=>{ audit('إضافة مساعدة', (row[0] || '') + ' | ' + (row[3] || ''), portalKey); e.target.reset(); const dt = document.getElementById('aidReceivedDate'); if (dt) dt.value = today(); refreshNow(); }).catch(err=>alert('❌ تعذر حفظ السجل: '+(err.message||err)));
+        }
+        function addInjured(e) { addRecord(e, 'db_injured', 'i', 8); }
+        function addOrphan(e) { addRecord(e, 'db_orphans', 'o', 10); }
         function addChild(e) { addRecord(e, 'db_children', 'c', 10); }
         function addChronic(e) { addRecord(e, 'db_chronic', 'ch', 7); }
         function addFund(e) { addRecord(e, 'db_fund', 'fu', 5); }
@@ -2340,7 +2667,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             };
             for (let index = 0; index < db.length; index++) {
                 const row = Array.isArray(db[index]) ? db[index] : [];
-                const cv = []; for (let c = 0; c < fieldCount; c++) cv.push(formatCellForDB(dbKey, c, row[c]));
+                const cv = []; for (let c = 0; c < fieldCount; c++) cv.push(dbKey === 'db_families' && c === 0 ? sectorName(row[c]) : formatCellForDB(dbKey, c, row[c]));
                 if (!virt) out.push(rowHtml(index, row, cv));
                 cells.push([String(index + 1)].concat(cv, [''])); txt.push(cv.join(' '));
             }
@@ -2348,7 +2675,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const prev = tbody.__V;
             if (virt) {
                 // جدول كبير: لا نبني كل الصفوف في الصفحة، فقط الصفحة الحالية
-                const V = tbody.__V = {n: db.length, make: i => rowHtml(i, Array.isArray(db[i]) ? db[i] : [], cells[i].slice(1, 1 + fieldCount)), cells, txt, q: prev ? prev.q : '', shown: Math.max(VT.PAGE, prev ? prev.shown : 0), vis: []};
+                const V = tbody.__V = {n: db.length, make: i => rowHtml(i, Array.isArray(db[i]) ? db[i] : [], cells[i].slice(1, 1 + fieldCount)), cells, txt, q: prev ? prev.q : '', shown: Math.max(VT.PAGE, prev ? prev.shown : 0), vis: [], rowFilter: tableId === 'aidsTable' ? i => matchesAidFilter(getDB('db_aids')[i]) : null};
                 const inp = searchMap[tableId] && document.getElementById(searchMap[tableId]);
                 if (inp) V.q = toLatin(String(inp.value || '')).trim().toLowerCase();
                 VT.render(tbody); return;
@@ -2400,10 +2727,16 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         /* ================= كشف دافعي الاشتراك ================= */
         function subscriberRows(){
             const families=getDB('db_families').filter(Boolean), funds=getDB('db_fund').filter(Boolean);
+            const totals = new Map();
+            for (const payment of funds) {
+                const family = subscriptionOwner(payment, families);
+                if (!family) continue;
+                const amount = parseFloat(toLatin(String(payment[2] ?? '')).replace(/,/g,'')) || 0;
+                totals.set(family, (totals.get(family) || 0) + amount);
+            }
             return families.map(f=>{
                 const name=String(f[1]||'').trim(), id=f[2]||'', q=f[0]||'';
-                const payments=name?funds.filter(x=>x && String(x[1]||'').includes('مساهمة') && String(x[3]||'').includes(name)):[];
-                const total=payments.reduce((sum,x)=>sum+(parseFloat(toLatin(String(x[2]||'')).replace(/,/g,''))||0),0);
+                const total = totals.get(f) || 0;
                 return [name,id,q,total,total>0?'تم الدفع':'لم يدفع'];
             });
         }
@@ -2422,12 +2755,19 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             Array.from(table.tBodies[0].rows).forEach(tr=>{tr.style.display=(!q.trim()||matchTokens(tr.textContent||'',q))?'':'none';});
         }
 
+        function matchesAidFilter(row) {
+            const date = document.getElementById('aidFilterDate')?.value || '';
+            const type = normAr(document.getElementById('aidFilterType')?.value.trim() || '');
+            return (!date || aidISO(row?.[4]) === date) && (!type || normAr(String(row?.[3] || '')).includes(type));
+        }
         function filterSimpleTable(tableId, inputId) {
             const table=document.getElementById(tableId), input=document.getElementById(inputId); if(!table||!input)return;
             { const tbv=table.tBodies[0]; if(tbv&&tbv.__V){ const qv=toLatin(String(input.value||'')).trim().toLowerCase(); if(qv!==tbv.__V.q){tbv.__V.q=qv;tbv.__V.shown=VT.PAGE;} VT.render(tbv); return; } }
             const q=toLatin(String(input.value||'')).trim().toLowerCase();
             const rows=table.tBodies[0]?Array.from(table.tBodies[0].rows):[]; let shown=0;
-            rows.forEach(tr=>{const ok=!q||matchTokens(tr.textContent||'',q);tr.style.display=ok?'':'none';if(ok)shown++;});
+            const dbAids = tableId==='aidsTable' ? getDB('db_aids') : null;
+            rows.forEach(tr=>{if(tr.classList.contains('adv-empty'))return;const ok=(!q||matchTokens(tr.textContent||'',q)) && (tableId!=='aidsTable' || matchesAidFilter(dbAids[Number(tr.cells[0]?.textContent)-1]));tr.style.display=ok?'':'none';if(ok)shown++;});
+            if (typeof ADV !== 'undefined' && ADV.apply) ADV.apply(tableId);
             let counter=document.getElementById(tableId+'Count');
             if(!counter){const box=table.parentElement&&table.parentElement.parentElement;if(box){counter=document.createElement('div');counter.id=tableId+'Count';counter.style.cssText='font-size:12px;color:#64748b;margin:7px 0;';box.insertBefore(counter,table.parentElement);}}
             if(counter)counter.textContent=q?`النتائج المطابقة: ${shown}`:`إجمالي السجلات: ${rows.length}`;
@@ -2444,6 +2784,13 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             db_fund: ['التاريخ','النوع','المبلغ','الجهة','ملاحظات'],
             db_stock: ['التاريخ','الحركة','الصنف','الكمية','الوحدة','الجهة / المستلم','ملاحظات']
         };
+        const EXCEL_SCHEMAS = {
+            ...EXPORT_SCHEMAS,
+            db_families: [...FAM_LABELS, 'كود الأسرة', 'عدد المصابين'],
+            db_aids: [...EXPORT_SCHEMAS.db_aids, 'كود الأسرة'],
+            db_injured: [...INJ_LABELS, 'هوية رب الأسرة المرتبطة'],
+            db_orphans: [...EXPORT_SCHEMAS.db_orphans, 'هوية رب الأسرة المرتبطة']
+        };
         const TABLE_TO_DB = {
             familiesTable:'db_families', aidsTable:'db_aids', injuredTable:'db_injured',
             orphansTable:'db_orphans', childrenTable:'db_children', chronicTable:'db_chronic',
@@ -2455,12 +2802,27 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             if (Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime())) return formatDateValue(v);
             return String(v).trim();
         }
+        function excelCell(header, value) {
+            if (/تاريخ|ميلاد/.test(header)) {
+                const formatted = formatDateValue(value);
+                const parts = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(formatted);
+                if (!parts) return formatted;
+                const [, day, month, year] = parts.map(Number);
+                const date = new Date(year, month - 1, day);
+                return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : formatted;
+            }
+            const text = excelClean(value);
+            if (/^(الكمية|المبلغ|المدفوع|الأفراد|إجمالي الأفراد|عدد .+)$/.test(header)) {
+                const number = Number(toLatin(text));
+                if (text !== '' && Number.isFinite(number)) return number;
+            }
+            return text;
+        }
         function exportRowsToExcel(headers, rows, filename, sheetName) {
             if (typeof XLSX === 'undefined') { alert('❌ مكتبة Excel لم يتم تحميلها.'); return; }
-            const dc = headers.map(h => /تاريخ|ميلاد|^التاريخ$/.test(String(h))), nc = headers.map(h => /ملاحظ/.test(String(h)));
-            const aoa = [headers].concat(rows.map(r => headers.map((_,i)=> dc[i] ? formatDateValue(r && r[i]) : nc[i] ? smartNote(r && r[i]) : excelClean(r && r[i]))));
+            const aoa = [headers, ...rows.map(row => headers.map((header, i) => excelCell(header, row?.[i])))];
             if (aoa.length <= 1) { toast('⚠️ لا توجد بيانات لتصديرها.'); return; }
-            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            const ws = XLSX.utils.aoa_to_sheet(aoa, {cellDates:true, dateNF:'dd/mm/yyyy'});
             ws['!cols'] = headers.map((h,i) => {
                 let max = String(h).length;
                 for (let j=1; j<Math.min(aoa.length,501); j++) max=Math.max(max,String(aoa[j][i]||'').length);
@@ -2484,7 +2846,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 if (tableId === 'fundInTable') rows = rows.filter(r => String(r[1]||'').includes('وارد'));
                 if (tableId === 'fundOutTable') rows = rows.filter(r => String(r[1]||'').includes('صادر'));
                 // التصدير يعتمد على البيانات الأصلية وليس HTML الخاص بالجدول، لذلك الناتج Excel حقيقي ونظيف.
-                exportRowsToExcel(EXPORT_SCHEMAS[dbKey], rows, filename, 'البيانات');
+                exportRowsToExcel(EXCEL_SCHEMAS[dbKey], rows, filename, 'البيانات');
             } catch (err) {
                 console.error('exportExcel error:', err);
                 alert('❌ تعذر التصدير إلى Excel: ' + (err && err.message ? err.message : err));
@@ -2498,23 +2860,35 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 if (tr.classList.contains('adv-hide') || tr.style.display === 'none' || tr.cells.length < 3) return;
                 const f = db[(parseInt(tr.cells[0].textContent, 10) || 0) - 1]; if (f) rows.push(f);
             });
-            exportRowsToExcel(FAM_LABELS, rows, 'كشف_الأسر_المفلتر.xlsx', 'الأسر المفلترة');
+            exportRowsToExcel(EXCEL_SCHEMAS.db_families, rows, 'كشف_الأسر_المفلتر.xlsx', 'الأسر المفلترة');
         }
 
         /* ================= تعديل أي سجل من الإدارة (كل الكشوفات) ================= */
         const EDIT_TITLES = {db_families:'الأسرة', db_aids:'المساعدة', db_injured:'المصاب', db_orphans:'اليتيم', db_children:'الطفل', db_chronic:'المريض المزمن', db_fund:'القيد المالي', db_stock:'حركة المخزون'};
+        function validateLinkedFamily(dbKey, row) {
+            const index = dbKey === 'db_injured' ? 7 : dbKey === 'db_orphans' ? 9 : null;
+            if (index == null || !String(row[index] ?? '').trim()) return true;
+            const id = toLatin(String(row[index])).trim();
+            if (!/^\d{9}$/.test(id) || getDB('db_families').filter(family => family && digitsOf(family[2]) === id).length !== 1) {
+                toast('هوية رب الأسرة المرتبطة لازم تطابق أسرة واحدة في الكشف.', 'warn');
+                return false;
+            }
+            row[index] = id;
+            return true;
+        }
         function rowPortalKeys(dbKey, row) {
             if (!row) return [];
             const k = v => safeKey(digitsOf(v));
             const ks = dbKey === 'db_families' ? [k(row[2])]
-                : dbKey === 'db_aids' || dbKey === 'db_injured' ? [k(row[1])]
+                : dbKey === 'db_aids' ? [k(row[1])] : dbKey === 'db_injured' ? [k(row[7]) || k(row[1])]
                 : dbKey === 'db_children' ? [k(row[5]), k(row[8])]
-                : dbKey === 'db_orphans' ? [k(row[4]), k(row[7])]
+                : dbKey === 'db_orphans' ? (k(row[9]) ? [k(row[9])] : [k(row[4]), k(row[7])])
                 : dbKey === 'db_chronic' ? [k(row[1])] : [];
-            return ks.filter(Boolean);
+            return [...new Set(ks.filter(Boolean))];
         }
         function editRecord(dbKey, index) {
-            const labels = EXPORT_SCHEMAS[dbKey], db = getDB(dbKey), row = db[index];
+            const labels = ['db_injured', 'db_orphans'].includes(dbKey) ? EXCEL_SCHEMAS[dbKey] : EXPORT_SCHEMAS[dbKey];
+            const db = getDB(dbKey), row = db[index];
             if (!labels || !row) { alert('تعذر العثور على السجل.'); return; }
             let h = '<h3>✏ تعديل بيانات ' + esc(EDIT_TITLES[dbKey] || 'السجل') + ' (سجل رقم ' + (index + 1) + ')</h3>'
                 + '<div style="max-height:62vh;overflow:auto;padding:4px;"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">';
@@ -2524,11 +2898,16 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 h += '<div class="input-group" style="margin:0;' + (long ? 'grid-column:1/-1;' : '') + '"><label style="font-size:12px;font-weight:bold;">' + esc(l) + '</label>'
                     + '<input type="text" class="er-field" data-i="' + i + '" value="' + esc(v == null ? '' : v) + '"></div>';
             });
+            if (dbKey === 'db_families') {
+                h += '<div class="input-group"><label for="familyInjuredCount">عدد المصابين</label>'
+                    + '<input id="familyInjuredCount" inputmode="numeric" maxlength="3" value="' + esc(row[41] ?? '') + '"></div>';
+            }
             h += '</div></div><div class="btnrow" style="margin-top:12px;"><button class="btn btn-green" onclick="saveEditRecord(\'' + dbKey + '\',' + index + ')">💾 حفظ التعديلات</button><button class="btn btn-blue" onclick="closeModal()">إلغاء</button></div>';
             openModal(h);
         }
         function saveEditRecord(dbKey, index) {
-            const labels = EXPORT_SCHEMAS[dbKey], db = getDB(dbKey).slice(), old = db[index];
+            const labels = ['db_injured', 'db_orphans'].includes(dbKey) ? EXCEL_SCHEMAS[dbKey] : EXPORT_SCHEMAS[dbKey];
+            const db = getDB(dbKey).slice(), old = db[index];
             if (!old) { closeModal(); return; }
             const raw = Array.from({length: labels.length}, (_, i) => old[i] == null ? '' : old[i]);
             document.querySelectorAll('#modalBox .er-field').forEach(el => { raw[parseInt(el.dataset.i, 10)] = el.value; });
@@ -2536,6 +2915,12 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             // الحقول التي لا تظهر في النموذج (إن وُجدت أعمدة زائدة في السجل القديم) تبقى كما هي
             for (let i = labels.length; i < old.length; i++) row[i] = old[i];
             if (dbKey === 'db_families') {
+                const input = document.getElementById('familyInjuredCount');
+                if (input) {
+                    const count = toLatin(input.value).trim();
+                    if (!/^\d{0,3}$/.test(count)) { toast('أدخل عدد المصابين من ٠ إلى ٩٩٩.', 'warn'); return; }
+                    if (count || old[41] != null) row[41] = count === '' ? '' : Number(count);
+                }
                 if (!String(row[1] || '').trim() || !digitsOf(row[2])) { toast('⚠️ اسم الأسرة ورقم الهوية مطلوبان.'); return; }
                 const idChanged = digitsOf(old[2]) !== digitsOf(row[2]);
                 if (idChanged) {
@@ -2544,10 +2929,16 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 }
             }
             if (dbKey === 'db_children') { const w = linkChildRow(row); if (w && !confirm(w)) return; }
+            if (!validateLinkedFamily(dbKey, row)) return;
             db[index] = row;
             const keys = Array.from(new Set(rowPortalKeys(dbKey, old).concat(rowPortalKeys(dbKey, row))));
-            saveDB(dbKey, db, keys.length ? keys : undefined).then(() => {
-                audit('تعديل سجل', dbKey + ' | ' + (row[0] || row[1] || '') + ' | #' + (index + 1));
+            const targetKeys = keys.length ? keys : undefined;
+            const saved = dbKey === 'db_families'
+                ? saveFamilyEdit(old, row, db, targetKeys, 'تعديل بيانات الأسرة')
+                : saveDB(dbKey, db, targetKeys);
+            saved.then(() => {
+                const [primaryId] = rowPortalKeys(dbKey, row);
+                audit('تعديل سجل', dbKey + ' | ' + (row[0] || row[1] || '') + ' | #' + (index + 1), primaryId);
                 closeModal();
                 const act = document.querySelector('.tab-content.active-tab');
                 if (act) refreshNow();
@@ -2563,7 +2954,8 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             if (!confirm('هل أنت متأكد من حذف هذا السجل؟' + (label ? '\n\n' + label : '') + famDeleteNote(dbKey, r))) return;
             const db = cur.slice(); db.splice(index, 1);
             saveDB(dbKey, db).then(() => {
-                audit('حذف سجل', dbKey + ' | ' + label);
+                const [familyId] = rowPortalKeys(dbKey, r);
+                audit('حذف سجل', dbKey + ' | ' + label, familyId);
                 toast('تم حذف السجل');
                 refreshNow();
             }).catch(() => { localDB[dbKey] = cur; });
@@ -2584,6 +2976,28 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             if (['حذف','إجراءات','الاجراءات','خيارات','الخيارات'].includes(last)) { r.pop(); h.pop(); }
             return {row:r,header:h};
         }
+        function appendExcelRows(current, imported, dbKey) {
+            if (dbKey === 'db_families') {
+                const ids = new Set();
+                const codes = new Set();
+                const incoming = new Set(imported);
+                for (const row of Object.values(current || {}).concat(imported)) {
+                    if (!row) continue;
+                    const id = digitsOf(row[2]);
+                    const code = String(row[40] || '').trim().toLowerCase();
+                    if (incoming.has(row) &&
+                        (!/^\d{9}$/.test(id) || ids.has(id) || (code && (!CODE_RE.test(code) || codes.has(code))))) return;
+                    if (id) ids.add(id);
+                    if (code) codes.add(code);
+                }
+            }
+            if (!current || Array.isArray(current)) return (current || []).concat(imported);
+            const result = {...current};
+            const indices = Object.keys(current).filter(key => /^\d+$/.test(key)).map(Number);
+            let index = indices.reduce((max, value) => Math.max(max, value), -1) + 1;
+            for (const row of imported) result[index++] = row;
+            return result;
+        }
         function importExcel(event, dbKey, fieldCount) {
             const file = event.target.files[0]; if (!file) return;
             const input = event.target, reader = new FileReader();
@@ -2599,30 +3013,65 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                         if (j.filter(rowHasData).length > 1) { json = j; break; }
                     }
                     if (!json) { toast('⚠️ الملف فارغ أو يحتوي على العناوين فقط.'); return; }
+                    const campResult = dbKey === 'db_families' ? (function mapCampFamilies(rows) {
+                        const hdr = rows[3] || [];
+                        if (normalizeExcelHeader(hdr[1]) !== normalizeExcelHeader('اسم رب الأسرة رباعي') || normalizeExcelHeader(hdr[2]) !== normalizeExcelHeader('رقم الهوية')) return null;
+                        const output = [], warnings = [], v = (r, i) => r[i] == null ? '' : r[i], txt = x => String(x == null ? '' : x).trim(), num = x => { const n = Number(toLatin(txt(x))); return Number.isFinite(n) ? n : 0; };
+                        for (let i = 5; i < rows.length; i++) {
+                            const r = rows[i] || []; if (!txt(v(r,1)) || !digitsOf(v(r,2))) continue;
+                            const f = new Array(41).fill('');
+                            f[0]='G'; f[1]=txt(v(r,1)); f[2]=digitsOf(v(r,2)); f[3]=txt(v(r,3)); f[5]=txt(v(r,4)); f[6]=txt(v(r,5)); f[7]=txt(v(r,6)); f[8]=txt(v(r,7)); f[9]=digitsOf(v(r,8)); f[11]=txt(v(r,9)); f[12]=digitsOf(v(r,10));
+                            for (let j=0; j<12; j++) f[14+j] = num(v(r,11+j));
+                            f[26]=num(v(r,23)); f[27]=txt(v(r,24)); f[28]=txt(v(r,25)); f[29]=txt(v(r,26)); f[30]=txt(v(r,27)); f[31]=txt(v(r,28)); f[32]=txt(v(r,29)); f[33]=txt(v(r,30)); f[34]=txt(v(r,31)); f[35]=num(v(r,32)); f[36]=num(v(r,33)); f[37]=txt(v(r,34)); f[38]=txt(v(r,35)); f[39]=txt(v(r,36));
+                            const counted=f.slice(14,26).reduce((a,b)=>a+num(b),0); if (counted !== num(f[26])) warnings.push('السطر ' + (i+1) + ': مجموع الفئات '+counted+' ≠ العدد الكلي '+f[26]);
+                            output.push(f);
+                        }
+                        return {output, warnings};
+                    })(json) : null;
                     let headerIndex = 0;
                     while (headerIndex < json.length && !rowHasData(json[headerIndex])) headerIndex++;
                     const header = json[headerIndex].map(v => String(v == null ? '' : v));
 
                     // 1) إن تطابقت عناوين الملف مع عناوين الكشف نستورد بالاسم (مهما كان ترتيب الأعمدة)
-                    const labels = EXPORT_SCHEMAS[dbKey] || [];
+                    const labels = EXCEL_SCHEMAS[dbKey] || [];
                     const labelIdx = new Map(labels.map((l, i) => [normalizeExcelHeader(l), i]));
                     let matched = 0;
                     const colMap = header.map(h => { const i = labelIdx.get(normalizeExcelHeader(h)); if (i !== undefined) matched++; return i === undefined ? -1 : i; });
                     const byName = matched >= Math.max(3, Math.ceil(labels.length * 0.5));
 
+                    const readWidth = byName ? Math.max(fieldCount, labels.length) : fieldCount;
                     let imported = [];
-                    for (let i = headerIndex + 1; i < json.length; i++) {
+                    if (campResult) imported = campResult.output;
+                    else for (let i = headerIndex + 1; i < json.length; i++) {
                         const raw = json[i];
                         if (!rowHasData(raw)) continue;
-                        const out = new Array(fieldCount).fill('');
+                        const out = new Array(readWidth).fill('');
                         if (byName) {
-                            raw.forEach((v, j) => { const k = colMap[j]; if (k !== undefined && k >= 0 && k < fieldCount && v != null) out[k] = v; });
+                            raw.forEach((v, j) => { const k = colMap[j]; if (k !== undefined && k >= 0 && k < readWidth && v != null) out[k] = v; });
                         } else {
                             const row = stripExcelIndexAndActions(raw, header).row;
                             for (let j = 0; j < fieldCount; j++) out[j] = (row[j] === undefined || row[j] === null) ? '' : row[j];
                         }
                         if (!rowHasData(out)) continue;
-                        imported.push(normalizeImportedRow(dbKey, out, fieldCount));
+                        const normalized = normalizeImportedRow(dbKey, out, readWidth);
+                        if (dbKey === 'db_families' && readWidth > 41) {
+                            const count = toLatin(normalized[41]).trim();
+                            if (count && !/^\d{1,3}$/.test(count)) {
+                                toast('تحقّق من عمود عدد المصابين قبل الاستيراد.', 'warn');
+                                return;
+                            }
+                            if (count) normalized[41] = Number(count);
+                        }
+                        if (dbKey === 'db_stock') {
+                            const quantity = Number(toLatin(normalized[3]));
+                            if (!/^(وارد|صادر)$/.test(normalized[1]) || !normalized[2] ||
+                                !normalized[4] || !stockISO(normalized[0]) || !Number.isFinite(quantity) || quantity <= 0) {
+                                toast('تحقّق من تاريخ الحركة ونوعها والصنف والكمية والوحدة.', 'warn');
+                                return;
+                            }
+                            normalized[3] = quantity;
+                        }
+                        imported.push(normalized);
                     }
                     if (!imported.length) { toast('⚠️ لم يتم العثور على سجلات صالحة للاستيراد.'); return; }
 
@@ -2643,10 +3092,10 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
 
                     const current = getDB(dbKey);
                     rdb.ref(dbKey).transaction(cur => {
-                        const arr = Array.isArray(cur) ? cur.slice() : (cur ? Object.values(cur) : []);
-                        return arr.concat(imported);
+                        return appendExcelRows(cur, imported, dbKey);
                     }).then(result => {
-                        const snapshot = result && result.snapshot ? result.snapshot : result;
+                        if (!result.committed) { toast('في هوية أو كود أسرة غير صالح أو مكرر. راجع الملف قبل المحاولة مرة ثانية.', 'warn'); return; }
+                        const snapshot = result.snapshot;
                         localDB[dbKey] = snapshot && typeof snapshot.val === 'function' ? toRows(snapshot.val()) : current.concat(imported);
                         if (['db_families','db_aids','db_children','db_injured','db_orphans'].includes(dbKey)) schedulePublish();
                         updateBadgeCount();
@@ -2819,7 +3268,7 @@ function refreshNow() {
     switchTab(a.id.split('-')[0], true);
     if (sc) sc.scrollTop = y;
 }
-const TAB_KEYS = {families: ['db_families', 'config', 'db_aids'], aids: ['db_aids', 'db_families'], injured: ['db_injured'], orphans: ['db_orphans'], children: ['db_children', 'db_families'], chronic: ['db_chronic'], fund: ['db_fund'], stock: ['db_stock', 'config'], reports: [], audit: ['db_audit'], ann: ['db_announcements'], passwords: ['db_passwords', 'pwvault', 'claims', 'db_families'], requests: ['db_edit_requests', 'db_complaints', 'db_children_reqs', 'db_chronic_reqs', 'db_injured_reqs', 'db_families', 'db_reqlog']};
+const TAB_KEYS = {vulnerable: ['db_families', 'config'], families: ['db_families', 'config', 'db_aids'], aids: ['db_aids', 'db_families'], injured: ['db_injured'], orphans: ['db_orphans'], children: ['db_children', 'db_families'], chronic: ['db_chronic'], fund: ['db_fund'], stock: ['db_stock', 'config'], reports: [], audit: ['db_audit'], ann: ['db_announcements'], passwords: ['db_passwords', 'pwvault', 'claims', 'db_families'], requests: ['db_edit_requests', 'db_complaints', 'db_children_reqs', 'db_chronic_reqs', 'db_injured_reqs', 'db_orphans_reqs', 'db_families', 'db_reqlog']};
 function refreshActive(key) {
     const a0 = document.querySelector('.tab-content.active-tab'), tk = a0 && TAB_KEYS[a0.id.split('-')[0]];
     if (key && tk && !tk.includes(key)) return; // تحديث لا يخص الصفحة المفتوحة
@@ -3006,6 +3455,10 @@ const ADV = (function () {
     }
     const isActiveCond = c => c && c.col != null && (NO_VALUE.includes(c.op) || (c.vals && c.vals.length) || String(c.v1 || '') !== '' || String(c.v2 || '') !== '');
 
+    function completedAge(birth) {
+        const dt = parseDate(birth); if (!dt) return null;
+        return ageYears(dt);
+    }
     function apply(tableId) {
         const st = states[tableId]; if (!st) return;
         const table = document.getElementById(tableId); if (!table) return;
@@ -3013,6 +3466,7 @@ const ADV = (function () {
         { const tbv = table.tBodies[0]; if (tbv && tbv.__V) { VT.render(tbv); return; } }
         const colMap = new Map(info.cols.map(c => [c.i, c]));
         const active = st.conds.filter(isActiveCond).filter(c => colMap.has(c.col));
+        const hasAge = !!(st.age && (st.age.min !== '' || st.age.max !== ''));
         const rows = dataRows(table, info.width);
         let shown = 0;
         rows.forEach(tr => {
@@ -3020,6 +3474,10 @@ const ADV = (function () {
             if (active.length) {
                 const res = c => testCond(c, cellText(tr.cells[c.col]), c.type || colMap.get(c.col).type);
                 ok = st.match === 'any' ? active.some(res) : active.every(res);
+            }
+            if (ok && hasAge) {
+                const age = completedAge(cellText(tr.cells[3]));
+                ok = age !== null && (st.age.min === '' || age >= +st.age.min) && (st.age.max === '' || age <= +st.age.max);
             }
             tr.classList.toggle('adv-hide', !ok);
             if (ok && tr.style.display !== 'none') shown++;
@@ -3161,8 +3619,20 @@ const ADV = (function () {
         const table = document.getElementById(tableId), info = table && tableInfo(table); if (!info) return null;
         detectTypes(table, info);
         const colMap = new Map(info.cols.map(c => [c.i, c])), active = st.conds.filter(isActiveCond).filter(c => colMap.has(c.col));
-        if (!active.length) return null;
-        return cells => { const res = c => testCond(c, String(cells[c.col] == null ? '' : cells[c.col]).trim(), c.type || colMap.get(c.col).type); return st.match === 'any' ? active.some(res) : active.every(res); };
+        const hasAge = !!(st.age && (st.age.min !== '' || st.age.max !== ''));
+        if (!active.length && !hasAge) return null;
+        return cells => {
+            let ok = true;
+            if (active.length) {
+                const res = c => testCond(c, String(cells[c.col] == null ? '' : cells[c.col]).trim(), c.type || colMap.get(c.col).type);
+                ok = st.match === 'any' ? active.some(res) : active.every(res);
+            }
+            if (ok && hasAge) {
+                const age = completedAge(cells[3]);
+                ok = age !== null && (st.age.min === '' || age >= +st.age.min) && (st.age.max === '' || age <= +st.age.max);
+            }
+            return ok;
+        };
     }
     function activeCount(id) { const st = states[id]; return st ? st.conds.filter(isActiveCond).length : 0; }
     function visibleData(tableId) {
@@ -3206,6 +3676,21 @@ const ADV = (function () {
         });
         box.querySelector('.adv-export').addEventListener('click', () => doExport(id));
         box.querySelector('.adv-print').addEventListener('click', () => doPrint(id));
+        if (id === 'childrenTable') {
+            const bar = document.createElement('form'); bar.className = 'age-range';
+            bar.innerHTML = '<strong>عمر الطفل بالسنوات المكتملة</strong><label>من <input name="min" type="text" inputmode="numeric" size="4"></label><label>إلى <input name="max" type="text" inputmode="numeric" size="4"></label><button type="submit" class="adv-export">تطبيق</button><button type="reset" class="adv-toggle">مسح العمر</button><span role="status"></span>';
+            box.prepend(bar);
+            const stAge = states[id], status = bar.querySelector('[role="status"]');
+            bar.addEventListener('submit', e => {
+                e.preventDefault();
+                const min = toLatin(bar.elements.min.value).trim(), max = toLatin(bar.elements.max.value).trim();
+                if (![min, max].every(v => v === '' || /^\d{1,3}$/.test(v)) || (min && max && +min > +max)) { status.textContent = 'أدخل نطاق عمر صحيحاً.'; return; }
+                stAge.age = {min, max}; status.textContent = min || max ? 'فلتر العمر مفعّل' : '';
+                if (table.tBodies[0].__V) table.tBodies[0].__V.shown = VT.PAGE;
+                apply(id);
+            });
+            bar.addEventListener('reset', () => { stAge.age = null; status.textContent = ''; apply(id); });
+        }
         renderChips(id);
         // إعادة تطبيق الفلاتر تلقائياً كلما أُعيد بناء الجدول من قاعدة البيانات
         const tb = table.tBodies[0];
@@ -3221,7 +3706,14 @@ const ADV = (function () {
             mount(t);
         });
     }
-    return {init, apply, states, predicate, activeCount};
+    function openChildrenAges() {
+        switchTab('children');
+        const bar = document.querySelector('.adv[data-for="childrenTable"] .age-range');
+        if (!bar) return;
+        bar.elements.min.value = '1'; bar.elements.max.value = '5';
+        bar.requestSubmit(); bar.elements.min.focus();
+    }
+    return {init, apply, states, predicate, activeCount, completedAge, openChildrenAges};
 })();
 document.addEventListener('DOMContentLoaded', () => ADV.init());
 
@@ -3346,7 +3838,8 @@ function loadDashboard() {
         return '<div class="stat ' + tone + ' clickable' + (attn ? ' attn' : '') + '" role="button" tabindex="0" style="--i:' + n + '" onclick="drill(\'' + id + '\')" onkeydown="if(event.key===\'Enter\')this.click()"><span class="s-ic">' + icon + '</span><span class="s-l">' + esc(label) + '</span><b>' + esc(val) + '</b><span class="s-go" aria-hidden="true">↗</span></div>';
     };
     const fl = (title, list, extra, xl) => ({title, cols: FC.concat(xl ? [xl] : []), open: 'families', rows: () => famRows(list, extra)});
-    let h = '<div class="stat-grid">'
+    const youngChildren = getDB('db_children').filter(c => { const a = ADV?.completedAge ? ADV.completedAge(c?.[2]) : null; return a !== null && a >= 1 && a <= 5; }).length;
+    let h = '<div class="card"><div class="btnrow"><button type="button" class="btn btn-blue" onclick="ADV.openChildrenAges()">كشف الأطفال من سنة إلى 5 سنوات (' + youngChildren + ')</button></div></div><div class="stat-grid">'
         + tile('أسر مسجلة', fams.length, '🏠', 't-lav', fl('الأسر المسجلة', fams))
         + tile('إجمالي الأفراد', members, '👥', 't-lav', fl('الأسر مرتبة حسب عدد الأفراد', fams.slice().sort((a, b) => num(b[26]) - num(a[26]))))
         + tile('أطفال مسجلون (كشف)', getDB('db_children').length, '👶', 't-pink', Object.assign({title: 'الأطفال المسجلون'}, dbList('db_children', 'children', childKey)))
@@ -3702,49 +4195,28 @@ function codeLetters() { return (localDB.config && localDB.config.codeLetters) |
 
 /* تعيين الأكواد داخل transaction: لا يطمس تعديلات مدير آخر، ويحافظ على الأكواد الموجودة */
 function assignCodesTxn(map) {
-    return rdb.ref('db_families').transaction(cur => {
-        if (cur == null) return cur;
-        const arr = (Array.isArray(cur) ? cur : Object.keys(cur).sort((a, b) => a - b).map(k => cur[k])).map(rowArr);
-        const max = {}, seen = new Set();
-        arr.forEach(f => { if (Array.isArray(f) && CODE_RE.test(String(f[40] || ''))) { const c = String(f[40]).toLowerCase(), L = c[0], n = +c.slice(1); if (seen.has(c)) { f[40] = ''; return; } seen.add(c); max[L] = Math.max(max[L] || 0, n); } });
-        arr.forEach(f => {
-            if (!Array.isArray(f) || CODE_RE.test(String(f[40] || ''))) return;
-            const L = map[secNorm(f)]; if (!L) return; max[L] = (max[L] || 0) + 1; if (max[L] > 999) return;
-            while (f.length < 40) f.push(''); f[40] = L + String(max[L]).padStart(3, '0');
+    return rdb.ref('db_families').transaction(current => {
+        if (!current) return current;
+        const next = Array.isArray(current) ? current.slice() : {...current};
+        const max = Object.create(null);
+        Object.values(current).forEach(row => {
+            const code = String(row?.[40] || '').trim().toLowerCase();
+            if (!CODE_RE.test(code)) return;
+            max[code[0]] = Math.max(max[code[0]] || 0, Number(code.slice(1)));
         });
-        return arr;
+        Object.entries(current).forEach(([key, row]) => {
+            if (!row || String(row[40] ?? '').trim()) return;
+            const letter = String(map[secNorm(row)] || '').toLowerCase();
+            if (!/^[a-z]$/.test(letter)) return;
+            const number = (max[letter] || 0) + 1;
+            if (number > 999) return;
+            max[letter] = number;
+            next[key] = Array.isArray(row) ? row.slice() : {...row};
+            next[key][40] = letter + String(number).padStart(3, '0');
+        });
+        return next;
     });
 }
-/* ربط المساعدات بكود الأسرة وإبقاء هويتها متزامنة مع هوية رب الأسرة الحالية */
-function aidFix(a, byCode, byId, apply) {
-    if (!Array.isArray(a)) return false; const code = String(a[6] || '').toLowerCase(), f = code && byCode[code];
-    if (f) { if (digitsOf(a[1]) !== digitsOf(f[2])) { if (apply) { a[0] = f[1]; a[1] = f[2]; } return true; } return false; }
-    if (!code) { const g = byId[digitsOf(a[1])]; if (g && g[40]) { if (apply) { while (a.length < 6) a.push(''); a[6] = String(g[40]).toLowerCase(); } return true; } }
-    return false;
-}
-function relinkAids() {
-    if (isLimited || window.__relinking) return;
-    const byCode = {}, byId = {}; getDB('db_families').filter(Boolean).forEach(f => { if (f[40]) byCode[String(f[40]).toLowerCase()] = f; byId[digitsOf(f[2])] = f; });
-    if (!getDB('db_aids').some(a => aidFix(a, byCode, byId, false))) return;
-    window.__relinking = true;
-    rdb.ref('db_aids').transaction(cur => {
-        if (cur == null) return cur;
-        const arr = (Array.isArray(cur) ? cur : Object.keys(cur).sort((a, b) => a - b).map(k => cur[k])).map(rowArr);
-        arr.forEach(a => aidFix(a, byCode, byId, true)); return arr;
-    }).then(res => { const v = res && res.snapshot && res.snapshot.val(); if (v) { localDB.db_aids = toRows(v); schedulePublish(); } }).catch(e => console.warn('relinkAids', e)).finally(() => { window.__relinking = false; });
-}
-function autoCodes() {
-    if (isLimited || window.__acBusy || Date.now() - (window.__acLast || 0) < 15000) return;
-    const map = codeLetters(); if (!map) return;
-    const fams = getDB('db_families').filter(Boolean), seen = new Set();
-    const need = fams.some(f => { const c = String(f[40] || '').toLowerCase(); if (CODE_RE.test(c)) { if (seen.has(c)) return true; seen.add(c); return false; } return !!map[secNorm(f)]; });
-    window.__acLast = Date.now();
-    if (!need) { relinkAids(); return; }
-    window.__acBusy = true;
-    assignCodesTxn(map).then(res => { const v = res && res.snapshot && res.snapshot.val(); if (v) { localDB.db_families = toRows(v); schedulePublish(); } setTimeout(relinkAids, 800); })
-        .catch(e => console.warn('autoCodes', e)).finally(() => { window.__acBusy = false; });
-}
-(function () { const _ld2 = loadDashboard; loadDashboard = function () { _ld2(); setTimeout(autoCodes, 1200); }; })();
 
 /* ---------- أداة الأكواد ---------- */
 function openCodesTool() {
@@ -3758,7 +4230,7 @@ function openCodesTool() {
         return '<tr><td>' + esc(label) + '</td><td>' + g.n + '</td><td>' + g.coded + '</td><td><input class="cl" data-k="' + esc(k) + '" maxlength="1" value="' + esc(L) + '" style="width:60px;text-align:center;direction:ltr;text-transform:lowercase"></td><td dir="ltr" style="color:#7b808c">' + esc((L || '?') + '001') + '</td></tr>';
     }).join('');
     const unc = fams.filter(f => !CODE_RE.test(String(f[40] || ''))).length;
-    openModal('<h3>🏷️ أكواد الأسر</h3><p style="color:#5d6e73;margin:4px 0 10px;line-height:1.8">لكل أسرة <b>كود ثابت</b> من حرف القاطع وثلاث خانات (مثل <b dir="ltr">s001</b>). لا يتغير الكود أبداً حتى لو تغيّر رب الأسرة أو هويته، وتتبعه المساعدات تلقائياً. الأسر التي لها كود تحتفظ به، ويُعطى الجديد رقماً تالياً دون إعادة استخدام أي رقم.</p>'
+    openModal('<h3>🏷️ أكواد الأسر</h3><p style="color:#5d6e73;margin:4px 0 10px;line-height:1.8">لكل أسرة <b>كود ثابت</b> من حرف القاطع وثلاث خانات (مثل <b dir="ltr">s001</b>). الأسر اللي عندها كود تحتفظ فيه، والزر يخصص كودًا للأسر اللي ما إلها كود.</p>'
         + '<div class="table-responsive"><table><thead><tr><th>القاطع</th><th>عدد الأسر</th><th>لها كود</th><th>الحرف</th><th>مثال</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         + '<p style="font-size:13px;margin:10px 0 0">أسر بلا كود حالياً: <b>' + unc + '</b></p>'
         + '<div class="btnrow" style="margin-top:12px"><button class="btn btn-green" id="cdGo" onclick="codesGenerate()">🏷️ حفظ الحروف وتوليد الأكواد الناقصة</button><button class="btn btn-blue" onclick="codesExport()">⬇ كشف الأكواد (Excel)</button><button class="btn btn-red" onclick="closeModal()">إغلاق</button></div>');
@@ -3772,13 +4244,13 @@ function codesGenerate() {
         if (letters.has(L)) { toast('الحرف «' + L + '» مكرر. لكل قاطع حرف مختلف', 'warn'); el.focus(); return; }
         letters.add(L); map[el.dataset.k] = L;
     }
-    if (!confirm('سيتم توليد أكواد للأسر التي ليس لها كود، وربط المساعدات بها. الأكواد الموجودة لن تتغير. متابعة؟')) return;
+    if (!confirm('سيتم توليد أكواد للأسر اللي ما إلها كود. متابعة؟')) return;
     backupAll(); const b = document.getElementById('cdGo'); b.classList.add('is-loading');
     const before = getDB('db_families').filter(f => f && CODE_RE.test(String(f[40] || ''))).length;
     rdb.ref('config/codeLetters').set(map).then(() => { localDB.config = localDB.config || {}; localDB.config.codeLetters = map; return assignCodesTxn(map); }).then(res => {
         const v = res && res.snapshot && res.snapshot.val(); if (v) localDB.db_families = toRows(v);
         const after = getDB('db_families').filter(f => f && CODE_RE.test(String(f[40] || ''))).length;
-        audit('توليد أكواد الأسر', (after - before) + ' كود جديد'); schedulePublish(); setTimeout(relinkAids, 500);
+        audit('توليد أكواد الأسر', (after - before) + ' كود جديد'); schedulePublish();
         closeModal(); refreshNow(); toast('تم توليد ' + (after - before) + ' كود جديد، والمجموع ' + after);
     }).catch(e => { b.classList.remove('is-loading'); alert('❌ تعذر التوليد: ' + (e && e.message ? e.message : e)); });
 }
@@ -3810,7 +4282,7 @@ const VT = (function () {
     function render(tb) {
         const V = tb.__V, table = tb.closest('table'); if (!V || !table) return;
         const pr = ADV.predicate(table.id), q = V.q, vis = [];
-        for (let i = 0; i < V.n; i++) { if (q && !matchTokens(V.txt[i], q)) continue; if (pr && !pr(V.cells[i])) continue; vis.push(i); }
+        for (let i = 0; i < V.n; i++) { if (q && !matchTokens(V.txt[i], q)) continue; if (V.rowFilter && !V.rowFilter(i)) continue; if (pr && !pr(V.cells[i])) continue; vis.push(i); }
         V.vis = vis; const n = Math.min(vis.length, V.shown), w = table.tHead ? table.tHead.rows[0].cells.length : 8;
         let h = ''; for (let k = 0; k < n; k++) h += V.make(vis[k]);
         if (!vis.length) h = '<tr class="adv-empty"><td colspan="' + w + '">' + (q || pr ? 'لا توجد نتائج مطابقة.' : '📭 لا توجد سجلات في هذا الكشف بعد.') + '</td></tr>';
@@ -3858,7 +4330,7 @@ function buildStockTab() {
     d.innerHTML = '<div class="header"><h1>📦 المخزون والمواد العينية</h1><p style="margin:2px 0 0;color:#7b808c;font-size:13px">سجّل ما يصل المخيم من مواد (مياه، خبز، أرز، تكايا...) وما يُوزَّع منها، ويحسب النظام المتبقي تلقائياً.</p></div>'
         + '<div class="card"><div class="stock-bar"><div id="stockQuick" class="stock-quick"></div><div class="stock-tools"><label style="margin:0">الفترة:</label><select id="stockPeriod" onchange="window.__stockP=this.value;loadStock()"><option value="today">اليوم</option><option value="7">آخر 7 أيام</option><option value="month">هذا الشهر</option><option value="all">الكل</option></select><button class="btn btn-blue" style="margin:0" onclick="openStockDialog()">➕ تسجيل حركة</button><button class="btn btn-blue" style="margin:0" onclick="openStockItems()">⚙️ الأصناف</button></div></div></div>'
         + '<div id="stockTiles" class="stat-grid"></div>'
-        + '<div class="card"><h2 class="card-title">📋 سجل الحركات</h2><div class="btnrow" style="gap:10px;flex-wrap:wrap"><input type="text" id="stockSearch" oninput="filterSimpleTable(\'stockTable\',\'stockSearch\')" placeholder="🔍 بحث بالصنف / الجهة / التاريخ..." style="flex:1;min-width:220px"><button class="btn btn-blue" style="margin:0" onclick="exportExcel(\'stockTable\',\'المخزون.xlsx\')">📥 تصدير إكسل</button></div>'
+        + '<div class="card"><h2 class="card-title">📋 سجل الحركات</h2><div class="btnrow" style="gap:10px;flex-wrap:wrap"><input type="text" id="stockSearch" oninput="filterSimpleTable(\'stockTable\',\'stockSearch\')" placeholder="🔍 بحث بالصنف / الجهة / التاريخ..." style="flex:1;min-width:220px"><button class="btn btn-blue" style="margin:0" onclick="exportExcel(\'stockTable\',\'المخزون.xlsx\')">📥 تصدير إكسل</button><label for="stockImport">استيراد الحركات</label><input id="stockImport" type="file" accept=".xlsx,.xls" onchange="importExcel(event,\'db_stock\',7)"></div>'
         + '<div class="table-responsive"><table id="stockTable"><thead><tr><th>#</th><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th>الجهة / المستلم</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody></tbody></table></div></div>';
     fund.insertAdjacentElement('afterend', d);
     const nav = document.getElementById('nav-fund');
@@ -4170,7 +4642,7 @@ function globalSearchAll() {
     if (res.length === 1) { box.classList.add('hidden'); gsOpen(res[0]); return; }
     window.__gsRes = res; resCard.classList.add('hidden');
     box.innerHTML = '<div class="card"><h3 class="card-title">تم العثور على <span class="dr-n">' + res.length + '</span> نتيجة — اضغط على الأسرة لعرض بياناتها</h3><div class="table-responsive dr-scroll"><table><thead><tr><th>#</th><th>الكود</th><th>الاسم رباعي</th><th>الهوية</th><th>القاطع</th><th>سبب ظهورها</th></tr></thead><tbody>'
-        + res.slice(0, 150).map((r, i) => '<tr class="clickable" onclick="gsOpen(window.__gsRes[' + i + '])"><td>' + (i + 1) + '</td><td dir="ltr">' + esc(r.f[40] || '') + '</td><td><b>' + esc(r.f[1]) + '</b></td><td>' + esc(r.f[2]) + '</td><td>' + esc(r.f[0]) + '</td><td>' + esc(r.why) + '</td></tr>').join('')
+        + res.slice(0, 150).map((r, i) => '<tr class="clickable" onclick="gsOpen(window.__gsRes[' + i + '])"><td>' + (i + 1) + '</td><td dir="ltr">' + esc(r.f[40] || '') + '</td><td><b>' + esc(r.f[1]) + '</b></td><td>' + esc(r.f[2]) + '</td><td>' + esc(sectorName(r.f[0])) + '</td><td>' + esc(r.why) + '</td></tr>').join('')
         + '</tbody></table></div>' + (res.length > 150 ? '<p style="font-size:12px;color:#7b808c;margin:8px 0 0">يعرض أول 150 نتيجة. أضف حرفاً أو كلمة لتضييق البحث.</p>' : '') + '</div>';
     box.classList.remove('hidden'); box.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
@@ -4180,6 +4652,12 @@ function gsOpen(r) {
     let extra = '';
     if (f[40]) extra += '<p><strong>كود الأسرة:</strong> <span dir="ltr">' + esc(f[40]) + '</span></p>';
     if (w(8, 9)) extra += '<p><strong>الزوجة الأولى:</strong> ' + w(8, 9) + '</p>'; if (w(11, 12)) extra += '<p><strong>الزوجة الثانية:</strong> ' + w(11, 12) + '</p>';
+    if (ROLE === 'super_admin' && /^\d{9}$/.test(digitsOf(f[2]))) {
+        const history = document.createElement('button');
+        history.type = 'button'; history.className = 'btn btn-blue'; history.textContent = 'سجل الأسرة';
+        history.onclick = () => openHistoryFor(digitsOf(f[2]));
+        document.getElementById('srActions').append(history);
+    }
     sum.insertAdjacentHTML('afterbegin', '<p class="gs-why">🔎 ظهرت هذه الأسرة بسبب: ' + esc(r.why) + '</p>'); sum.insertAdjacentHTML('beforeend', extra);
     document.getElementById('globalSearchResult').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
@@ -4201,7 +4679,7 @@ function aidISO(v) {
 let _ba = null;
 function baSectors() {
     const m = {}; getDB('db_families').filter(Boolean).forEach(f => { const k = secNorm(f), lb = String(f[0] || '').trim() || 'بدون قاطع'; (m[k] = m[k] || {n: 0, l: {}}).n++; m[k].l[lb] = (m[k].l[lb] || 0) + 1; });
-    return Object.keys(m).map(k => ({k, n: m[k].n, label: Object.keys(m[k].l).sort((a, b) => m[k].l[b] - m[k].l[a])[0]})).sort((a, b) => b.n - a.n);
+    return Object.keys(m).map(k => ({k, n: m[k].n, label: sectorName(Object.keys(m[k].l).sort((a, b) => m[k].l[b] - m[k].l[a])[0])})).sort((a, b) => b.n - a.n);
 }
 function openBulkAid(preSector) {
     const types = Array.from(new Set(getDB('db_aids').filter(Array.isArray).map(a => String(a[3] || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ar'));
@@ -4239,7 +4717,9 @@ function baExecute() {
     const rows = sel.map(r => [r.f[1], r.f[2], r.f[0], type, stamp, qty, r.f[40] || '', batch]), b = document.getElementById('baGo'); b.classList.add('is-loading'); b.disabled = true;
     rdb.ref('db_aids').transaction(cur => { if (cur == null) return rows.slice(); const arr = (Array.isArray(cur) ? cur : Object.keys(cur).sort((x, y) => x - y).map(k => cur[k])).map(rowArr); return arr.concat(rows); }).then(res => {
         const v = res && res.snapshot && res.snapshot.val(); localDB.db_aids = v ? toRows(v) : getDB('db_aids').concat(rows);
-        audit('توزيع جماعي', type + ' × ' + qty + ' | ' + sel.length + ' أسرة | دفعة ' + batch); schedulePublish(sel.map(r => safeKey(digitsOf(r.f[2]))));
+        audit('توزيع جماعي', type + ' × ' + qty + ' | ' + sel.length + ' أسرة | دفعة ' + batch);
+        sel.forEach(r => recordFamilyHistory(digitsOf(r.f[2]), 'توزيع جماعي', type + ' × ' + qty + ' | دفعة ' + batch));
+        schedulePublish(sel.map(r => safeKey(digitsOf(r.f[2]))));
         closeModal(); refreshNow(); toast('تم تسجيل «' + type + '» لـ ' + sel.length + ' أسرة', null, 5000);
     }).catch(e => { b.classList.remove('is-loading'); alert('❌ لم يتم التسجيل: ' + (e && e.message ? e.message : e)); baCount(); });
 }
@@ -4256,7 +4736,7 @@ function baUndo(id) {
     if (!confirm('التراجع عن دفعة «' + g.type + '» (' + g.n + ' أسرة)؟ سيتم حذف هذه السجلات من كشف الاستلام.')) return;
     const keys = getDB('db_aids').filter(a => Array.isArray(a) && a[7] === id).map(a => safeKey(digitsOf(a[1])));
     rdb.ref('db_aids').transaction(cur => { if (cur == null) return cur; return (Array.isArray(cur) ? cur : Object.keys(cur).sort((x, y) => x - y).map(k => cur[k])).map(rowArr).filter(r => !(Array.isArray(r) && r[7] === id)); }).then(res => {
-        const v = res && res.snapshot && res.snapshot.val(); localDB.db_aids = v ? toRows(v) : []; audit('تراجع عن توزيع جماعي', g.type + ' | ' + g.n + ' أسرة | ' + id); schedulePublish(keys); refreshNow(); baUndoRender(); toast('تم التراجع عن الدفعة (' + g.n + ' سجل)');
+        const v = res && res.snapshot && res.snapshot.val(); localDB.db_aids = v ? toRows(v) : []; audit('تراجع عن توزيع جماعي', g.type + ' | ' + g.n + ' أسرة | ' + id); [...new Set(keys)].forEach(k => recordFamilyHistory(k, 'تراجع عن توزيع جماعي', g.type + ' | ' + id)); schedulePublish(keys); refreshNow(); baUndoRender(); toast('تم التراجع عن الدفعة (' + g.n + ' سجل)');
     }).catch(e => alert('❌ تعذر التراجع: ' + (e && e.message ? e.message : e)));
 }
 document.addEventListener('DOMContentLoaded', () => {
@@ -4269,7 +4749,7 @@ document.addEventListener('DOMContentLoaded', () => {
    صندوق الوارد والطلبات: استلام موثوق + إظهار ما لم يصل + فحص وإصلاح
    ========================================================================== */
 const _inboxFail = {};
-const INBOX_TYPES = {db_edit_requests: 'تعديل بيانات الأسرة', db_complaints: 'شكوى / طلب', db_children: 'إضافة أو تعديل طفل', db_chronic: 'مريض مزمن', db_injured: 'إصابة'};
+const INBOX_TYPES = {db_edit_requests: 'تعديل بيانات الأسرة', db_complaints: 'شكوى / طلب', db_children: 'إضافة أو تعديل طفل', db_chronic: 'مريض مزمن', db_injured: 'إصابة', db_orphans: 'تسجيل يتيم'};
 const withTO = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('انتهت مهلة الاتصال')), ms || 25000))]);
 const inboxItems = () => { const out = []; const ib = localDB.inbox || {}; Object.keys(ib).forEach(fid => Object.keys(ib[fid] || {}).forEach(k => { if (ib[fid][k]) out.push({fid, k, it: ib[fid][k], path: fid + '/' + k}); })); return out; };
 
@@ -4279,6 +4759,7 @@ async function ingestInbox(inbox, force) {
         const pathKey = fid + '/' + k;
         if (_inboxProcessing.has(pathKey)) continue;
         const original = inbox[fid][k]; if (!original) continue;
+        if (original.type === 'db_orphans' && ROLE !== 'super_admin') continue;
         // نتحقق قبل الحجز: الطلب غير الصالح يبقى ظاهراً في «فحص الطلبات» ولا يُحذف بصمت
         if (typeof original !== 'object' || !ok.includes(original.type) || original.payload == null) { _inboxFail[pathKey] = {n: 99, msg: 'نوع الطلب أو محتواه غير صالح'}; continue; }
         const prev = _inboxFail[pathKey]; if (prev && prev.n >= 3 && !force) continue;
@@ -4288,7 +4769,7 @@ async function ingestInbox(inbox, force) {
             const tx = await withTO(ref.transaction(current => current ? null : undefined));
             if (!tx.committed) continue; claimed = true;
             const it = original, rid = fid + '_' + k; let title = '';
-            if (['db_children', 'db_chronic', 'db_injured'].includes(it.type)) {
+            if (['db_children', 'db_chronic', 'db_injured', 'db_orphans'].includes(it.type)) {
                 await withTO(rdb.ref(it.type + '_reqs/' + rid).set({id: fid, payload: it.payload, date: it.date || ''}));
                 if (!localDB[it.type + '_reqs']) localDB[it.type + '_reqs'] = {};
                 localDB[it.type + '_reqs'][rid] = {id: fid, payload: it.payload, date: it.date || ''};
@@ -4364,7 +4845,7 @@ function openReqCheck() {
         + '<div class="card" style="box-shadow:none;background:#f7f8fa;padding:14px!important;margin-top:10px"><b>3) مطابقة مع قاعدة البيانات مباشرة</b><div id="rcRaw" style="margin-top:8px;color:#5d6e73">جارٍ الفحص...</div></div>'
         + '</div><div class="btnrow" style="margin-top:12px"><button class="btn btn-red" onclick="closeModal()">إغلاق</button></div>';
     openModal(h, true);
-    const cols = [['db_edit_requests', 'طلبات تعديل البيانات'], ['db_complaints', 'الشكاوى والطلبات'], ['db_children_reqs', 'طلبات الأطفال'], ['db_chronic_reqs', 'طلبات المرضى'], ['db_injured_reqs', 'طلبات الإصابات']];
+    const cols = [['db_edit_requests', 'طلبات تعديل البيانات'], ['db_complaints', 'الشكاوى والطلبات'], ['db_children_reqs', 'طلبات الأطفال'], ['db_chronic_reqs', 'طلبات المرضى'], ['db_injured_reqs', 'طلبات الإصابات'], ['db_orphans_reqs', 'طلبات الأيتام']];
     Promise.all(cols.map(([k]) => withTO(rdb.ref(k).once('value'), 15000).then(s => { const v = s.val(); return v ? Object.keys(v).length : 0; }).catch(() => null))).then(counts => {
         const shown = k => (k.endsWith('_reqs') ? Object.keys(obj(k)).length : getDB(k).length), el = document.getElementById('rcRaw'); if (!el) return;
         el.innerHTML = '<table><thead><tr><th>القسم</th><th>في Firebase</th><th>ظاهر في الصفحة</th><th></th></tr></thead><tbody>' + cols.map(([k, l], i) => { const c = counts[i], s = shown(k); return '<tr><td>' + l + '</td><td>' + (c == null ? 'تعذر القراءة' : c) + '</td><td>' + s + '</td><td>' + (c == null ? '—' : c === s ? '✅' : '⚠️ يوجد فرق: أعد تحميل الصفحة') + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -4405,7 +4886,7 @@ function taskList() {
     const T = [], fams = getDB('db_families').filter(Boolean);
     const pend = getDB('db_edit_requests').filter(r => r && typeof r === 'object').length; if (pend) T.push(['📝', pend + ' طلب تعديل بيانات بانتظار قرارك', "switchTab('requests')", 'مراجعة']);
     const comp = getDB('db_complaints').filter(c => Array.isArray(c) && !c[7]).length; if (comp) T.push(['💬', comp + ' شكوى أو طلب جديد', "switchTab('requests')", 'عرض']);
-    const adds = ['db_children_reqs', 'db_chronic_reqs', 'db_injured_reqs'].reduce((n, k) => n + Object.keys(obj(k)).length, 0); if (adds) T.push(['➕', adds + ' طلب إضافة (أطفال/مرضى/إصابات)', "switchTab('requests')", 'عرض']);
+    const adds = ['db_children_reqs', 'db_chronic_reqs', 'db_injured_reqs', 'db_orphans_reqs'].reduce((n, k) => n + Object.keys(obj(k)).length, 0); if (adds) T.push(['➕', adds + ' طلب إضافة (أطفال/مرضى/إصابات/أيتام)', "switchTab('requests')", 'عرض']);
     const inb = typeof inboxItems === 'function' ? inboxItems().length : 0; if (inb) T.push(['📥', inb + ' طلب في صندوق الوارد لم يُستلم', 'rqIngestNow()', 'استلام الآن']);
     const miss = typeof reqMissing === 'function' ? reqMissing().length : 0; if (miss) T.push(['⚠️', miss + ' طلب يظهر للمستفيد ولا نص له عندك', 'openReqCheck()', 'فحص وإصلاح']);
     const nocode = fams.filter(f => !/^[a-z]\d{3}$/i.test(String(f[40] || ''))).length; if (nocode && !isLimited) T.push(['🏷️', nocode + ' أسرة بلا كود', 'openCodesTool()', 'توليد الأكواد']);

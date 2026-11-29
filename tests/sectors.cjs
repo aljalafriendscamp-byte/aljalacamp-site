@@ -1,0 +1,26 @@
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const data={config:{},db_families:[['A','Same Name','900000001'],['B','Same Name','900000002']],db_aids:[['Same Name','900000001','A']],claims:{uid:{id:'900000001'}}};
+data.db_families[0][40]='A-001';
+const snapshot=JSON.stringify([data.db_families,data.db_aids,data.claims]);
+const fields={f_1:{value:'A'},sectorKey:{value:'A'},sectorLabel:{value:'New Label'},sectorSettings:{}};
+let attempts=0;
+const context=vm.createContext({ROLE:'super_admin',localDB:data,getDB:k=>data[k],digitsOf:String,schedulePublish(){},normAr:s=>s.trim().toLowerCase(),esc:String,toast(){},document:{querySelectorAll:()=>[{value:'A'},{value:'B'}],getElementById:id=>fields[id]},rdb:{ref(path){assert.equal(path,'config/sectorNames');return {async transaction(update){attempts++;const next=update(data.config.sectorNames);return {committed:!!next,snapshot:{val:()=>next}}}}}}});
+vm.runInContext(fs.readFileSync(process.argv[2],'utf8'),context);
+const event={preventDefault(){},target:{reset(){fields.sectorKey.value=''; fields.sectorLabel.value=''}}};
+(async()=>{
+ await context.saveSectorName(event);
+ assert.equal(context.sectorName('A'),'New Label');
+ assert(fields.f_1.innerHTML.includes('value="A">New Label'));
+ assert.equal(fields.f_1.value,'A');
+ fields.sectorLabel.value='new label'; await context.saveSectorName(event);
+ assert.equal(data.config.sectorNames.length,1);
+ fields.sectorLabel.value='C'; await context.saveSectorName(event);
+ assert.equal(context.sectorName('C'),'C');
+ assert(fields.f_1.innerHTML.includes('value="C">C'));
+ context.ROLE='limited_admin'; context.renderSectorSettings();
+ fields.sectorLabel.value='D'; await context.saveSectorName(event);
+ assert.equal(attempts,3);
+ assert.equal(fields.sectorSettings.hidden,true);
+ assert.equal(JSON.stringify([data.db_families,data.db_aids,data.claims]),snapshot);
+ console.log('PASS: rename keeps key, duplicate rejected, sector addition, limited admin denied, and identical family/code/aid/account fixtures.');
+})().catch(e=>{console.error(e);process.exitCode=1});

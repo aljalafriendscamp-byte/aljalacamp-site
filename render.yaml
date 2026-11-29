@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: aljalacamp-recovery
+    runtime: node
+    rootDir: recovery-service
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CAMP_FIREBASE_PROJECT
+        value: aljalacamp
+      - key: CAMP_PUBLIC_SERVICE_URL
+        sync: false
+      - key: CAMP_FIREBASE_WEB_API_KEY
+        sync: false
+      - key: CAMP_RECOVERY_SECRET
+        generateValue: true
+      - key: CAMP_PASSWORD_ENCRYPTION_KEY
+        sync: false
+      - key: CAMP_ENABLE_PASSWORD_REVEAL
+        value: "false"
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json

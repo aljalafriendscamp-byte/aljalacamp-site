@@ -1,0 +1,48 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const assets = process.argv[2];
+const id = '900000001', other = '900000002';
+const request = {fid:id,ty:'db_edit_requests',d:'2026-11-20',st:'rejected',ud:'2026-11-21',r:'synthetic reason'};
+const aid = ['Same Name',id,'A','Food A','2026-11-22',1];
+const data = {db_reqlog:{a:request,b:{...request,fid:other,r:'other reason'}},db_edit_requests:[],db_complaints:[],db_aids:[aid,['Same Name',other,'B','Food B','2026-11-23',2]]};
+const before=JSON.stringify(data);
+let file, tab, exportsCount=0;
+function node(){return {children:[],replaceChildren(...nodes){this.children=nodes;this.textContent=''},append(...nodes){this.children.push(...nodes)}}}
+const result=node(), identity={value:id};
+const ctx=vm.createContext({ROLE:'super_admin',localDB:data, obj:k=>data[k],getDB:k=>data[k], digitsOf:String, toLatin:String, aidISO:String, REQ_LABEL:{},ST_LABEL:{},rdb:{ref:()=>({once:async()=>({val:()=>({})})})},formatDateValue:String, famByKey:()=>['','Same Name'],esc:String, switchTab:t=>tab=t, closeModal(){}, exportRowsToExcel:(headers,rows,name)=>{file=name;exportsCount=rows.length},document:{getElementById:k=>k==='historyResult'?result:identity,createElement:node}});
+vm.runInContext(fs.readFileSync(path.join(assets,'admin-family-history.js'),'utf8'),ctx);
+(async()=>{
+await ctx.openHistoryFor(id);
+assert.equal(tab,'family-history');
+assert(result.children[2].innerHTML.includes('Food A'));
+assert(!result.children[2].innerHTML.includes('Food B'));
+result.children[1].onclick();
+assert(file.includes(id) && exportsCount===3);
+await ctx.openHistoryFor(other);
+assert(result.children[2].innerHTML.includes('Food B'));
+assert(!result.children[2].innerHTML.includes('synthetic reason'));
+ctx.ROLE='limited_admin';
+await ctx.loadFamilyHistory(id,result);
+assert.equal(result.children.length,0);
+assert.equal(JSON.stringify(data),before);
+const xlsx = require(path.join(assets,'vendor/sheetjs/xlsx.full.min.js'));
+const sheet=xlsx.utils.aoa_to_sheet([['phone'],['0590000001']]);
+const book=xlsx.utils.book_new();
+xlsx.utils.book_append_sheet(book,sheet,'Test');
+const roundtrip=xlsx.read(xlsx.write(book,{type:'array',bookType:'xlsx'}));
+assert.equal(roundtrip.Sheets.Test.A2.v,'0590000001');
+const storage=new Map([['aljala-admin-theme','system'],['aljala-admin-start','families'],['aljala-row-spacing','compact']]);
+const listeners={}, formButton={}, fields={adminTheme:{value:'light',addEventListener:(n,f)=>listeners[n]=f},startTab:{value:'dashboard',options:[{value:'families'}]},rowSpacing:{value:'normal'},adminPasswordForm:{addEventListener(){},querySelector:()=>formButton},adminPasswordStatus:{}};
+const system={matches:true,addEventListener:(_n,f)=>listeners.system=f};
+const root={dataset:{}};
+vm.runInNewContext(fs.readFileSync(path.join(assets,'admin-settings.js'),'utf8'),{document:{documentElement:root,getElementById:k=>fields[k]},window:{matchMedia:()=>system},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
+assert.equal(root.dataset.adminTheme,'dark');
+assert.equal(root.dataset.rowSpacing,'compact');
+assert.equal(fields.startTab.value,'families');
+system.matches=false; listeners.system(); assert.equal(root.dataset.adminTheme,'light');
+fields.rowSpacing.value='normal'; fields.rowSpacing.onchange(); assert.equal(storage.get('aljala-row-spacing'),'normal');
+console.log('PASS: identity isolation, restricted history access, XLSX export rows, leading zero, and local settings persistence.');
+
+})().catch(error=>{console.error(error);process.exitCode=1});

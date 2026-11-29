@@ -1,0 +1,36 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync(process.argv[2],'utf8');
+const hs=fs.readFileSync(process.argv[3],'utf8');
+const slice=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+a.length));
+const row=Array(43).fill('');
+Object.assign(row,{1:'Same Name',2:'900000001',5:'0590000001',39:'Internal',40:'J-1',41:2,42:true});
+const old=row.slice(), submitted=row.slice(0,40); submitted[5]='0590000002'; submitted[39]='overwrite';
+const pending={rid:'req1',id:row[2],newData:submitted};
+const data={db_families:[old],db_edit_requests:[pending],db_reqlog:{},db_aids:[],db_complaints:[],db_audit:{},family_history:{}};
+let failed=true, decisions=0;
+const c=vm.createContext({ROLE:'super_admin',FAM_LABELS:Array.from({length:40},(_,i)=>'field '+i),LOCKED_IDX:[0,1,2,39],auth:{currentUser:{email:'admin@example.invalid'}},digitsOf:String,safeKey:String,toLatin:String,formatDateValue:String,localDB:data,getDB:k=>data[k],obj:k=>data[k],confirm:()=>true,switchTab(){},toast(){},audit(){},logReq(){decisions++},schedulePublish(){},updateBadgeCount(){},rdb:{ref:k=>k?{push:()=>({key:'event'})}:{update:async updates=>{
+ const key='family_history/'+row[2]+'/event';
+ assert(updates[key]);
+ if(failed)throw Error('synthetic failure');
+ data.db_families=updates.db_families;
+ data.family_history.entry=updates[key];
+}}},saveDB:async(k,v)=>{data[k]=v;if(failed)throw Error('synthetic failure')}});
+vm.runInContext(slice('function recordFamilyHistory','function audit(action')+slice('function diffFam','function familyHTML')+slice('async function approveRequest','function rejectRequest')+hs,c);
+(async()=>{
+ await c.approveRequest(0);
+ assert.deepEqual(data.db_families,[old]);
+ assert.equal(decisions,0);
+ assert.deepEqual(data.family_history,{});
+ failed=false;
+ await c.approveRequest(0);
+ assert.equal(decisions,1);
+ assert.equal(data.db_edit_requests.length,0);
+ assert.equal(data.db_families[0][5],'0590000002');
+ assert.deepEqual(Array.from(data.db_families[0].slice(39)),old.slice(39));
+ const entry=data.family_history.entry;
+ assert.deepEqual(JSON.parse(JSON.stringify(entry.changes)),[{field:'field 5',before:'0590000001',after:'0590000002'}]);
+ data.db_audit.unlinked={d:'Same Name',changes:entry.changes};
+ assert.equal(c.historyEntries(row[2],data.family_history).length,1);
+ assert.equal(c.historyEntries('900000002').length,0);
+ console.log('PASS: failed family save leaves request pending; approved edit retains notes, code, and extension fields; audit isolates before/after by ID.');
+})().catch(e=>{console.error(e);process.exitCode=1});

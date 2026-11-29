@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; connect-src https://*.firebaseio.com wss://*.firebaseio.com https://*.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; frame-src 'self' https://aljalacamp.firebaseapp.com; connect-src https://*.firebaseio.com wss://*.firebaseio.com https://*.googleapis.com https://*.onrender.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:">
+    <script src="/assets/camp-recovery-config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -12,6 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/camp-access-modern.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f1f5f9; padding: 20px; display: flex; justify-content: center; }
@@ -324,22 +326,32 @@ body.in-app{display:block!important}
 
     </style>
 </head>
-<body>
+<body class="modern-portal">
     <div class="container">
         
         <!-- تسجيل الدخول -->
-        <div id="normalLoginSection" class="card-box">
-            <div class="camp-brand"><h1>⛺ مخيم الأصدقاء الجلاء</h1><p>بوابة الخدمات الإلكترونية</p></div>
-            <h2 style="color:#1e293b;">تسجيل الدخول</h2>
-            <form id="normalLoginForm">
-                <div class="input-group"><label>رقم هوية رب الأسرة</label><input type="text" id="normalId" required inputmode="numeric" autocomplete="username"></div>
-                <div class="input-group"><label>كلمة المرور</label><input type="password" id="normalPassword" required autocomplete="current-password"></div>
-                <div class="form-err" id="loginErr" role="alert"></div>
-                <button type="submit" class="btn-primary" id="loginBtn">تسجيل الدخول</button>
-            </form>
-            <span class="nav-link" onclick="switchView('firstLogin')">عائلة جديدة؟ (تفعيل الحساب لأول مرة)</span><br>
-            <span class="nav-link" onclick="openHelp()">❓ نسيت كلمة المرور أو تحتاج مساعدة؟</span>
-            <div class="contact-slot"></div>
+        <div id="normalLoginSection" class="card-box access-card">
+            <aside class="access-brand" aria-label="مخيم الأصدقاء الجلاء">
+                <span class="access-mark" aria-hidden="true"></span>
+                <h1 class="camp-login-name">مخيم الأصدقاء الجلاء</h1>
+                <p class="access-kicker">بوابة العائلة</p>
+                <p>تابع بيانات أسرتك والمساعدات والطلبات من حسابك.</p>
+            </aside>
+            <div class="access-panel">
+                <h2>تسجيل الدخول</h2>
+                <p class="access-intro">أدخل هوية رب الأسرة وكلمة المرور.</p>
+                <form id="normalLoginForm">
+                    <div class="input-group"><label for="normalId">رقم هوية رب الأسرة</label><input type="text" id="normalId" dir="ltr" required inputmode="numeric" autocomplete="username"></div>
+                    <div class="input-group"><label for="normalPassword">كلمة المرور</label><input type="password" id="normalPassword" dir="ltr" required autocomplete="current-password"></div>
+                    <div class="form-err" id="loginErr" role="alert"></div>
+                    <button type="submit" class="btn-primary" id="loginBtn">تسجيل الدخول</button>
+                </form>
+                <div class="access-actions">
+                    <button type="button" class="nav-link access-secondary" onclick="openFamilyActivation()">عائلة جديدة؟ (تفعيل الحساب لأول مرة)</button>
+                    <button type="button" class="nav-link access-help" onclick="openHelp()">❓ نسيت كلمة المرور أو تحتاج مساعدة؟</button>
+                </div>
+                <div class="contact-slot"></div>
+            </div>
         </div>
 
         <!-- تفعيل الحساب لأول مرة -->
@@ -412,6 +424,7 @@ body.in-app{display:block!important}
             <div class="card" style="border-top-color: #8b5cf6;">
                 <h3 style="color: #7c3aed; margin-bottom: 10px;">🛡️ الأيتام والمصابون المسجلون</h3>
                 <p><strong>الأيتام:</strong> <span id="dashOrphans">-</span></p>
+                <p><strong>عدد المصابين المُبلّغ عنه:</strong> <span id="reportedInjuries">—</span></p>
                 <p><strong>المصابون:</strong> <span id="dashInjured">-</span></p>
             </div>
 
@@ -446,6 +459,7 @@ body.in-app{display:block!important}
                 <div class="action-grid">
                     <button class="btn-success" onclick="switchView('addChild')">👶 إضافة طفل</button>
                     <button class="btn-primary" onclick="switchView('addChronic')">💊 إضافة مريض</button>
+                    <button class="btn-primary" onclick="switchView('addOrphan')">طلب تسجيل يتيم</button>
                     <button class="btn-danger" onclick="switchView('addInjured')">🩹 تسجيل إصابة</button>
                     <button class="btn-purple" onclick="switchView('addComplaint')">📝 تقديم شكوى أو طلب</button>
                     <button class="btn-warning" onclick="switchView('changePwd')">🔒 تغيير كلمة المرور</button>
@@ -543,6 +557,7 @@ body.in-app{display:block!important}
                     <div class="input-group"><label>يوجد امرأة حامل أو مرضعة؟</label><input type="text" id="edit_preg_nurse" placeholder="نعم / لا" list="dl_yn"></div>
                     <div class="input-group"><label>ذوو الإعاقة (إن وجدوا)</label><input type="text" id="edit_disab" placeholder="اكتب التفاصيل أو اتركه فارغاً"></div>
                     <div class="input-group"><label>أمراض مزمنة في الأسرة</label><input type="text" id="edit_chronic_txt" placeholder="اكتب التفاصيل أو اتركه فارغاً"></div>
+                    <div class="input-group"><label for="editInjuredCount">عدد المصابين في الأسرة</label><input id="editInjuredCount" type="number" min="0" max="999" step="1"></div>
                 </div>
                 <button type="submit" class="btn-warning" style="margin-top:20px;">إرسال طلب التحديث للإدارة</button>
                 <button type="button" class="btn-danger" style="margin-top:10px; width:100%;" onclick="switchView('dashboard')">إلغاء والعودة</button>
@@ -627,6 +642,23 @@ body.in-app{display:block!important}
             </form>
         </div>
 
+        <div id="addOrphanSection" class="card-box hidden">
+            <h2>طلب تسجيل يتيم</h2>
+            <form id="addOrphanForm">
+                <div class="form-grid">
+                    <div class="input-group"><label for="orphanName">اسم اليتيم الكامل</label><input id="orphanName" maxlength="120" required></div>
+                    <div class="input-group"><label for="orphanId">هوية اليتيم</label><input id="orphanId" inputmode="numeric" maxlength="9" required></div>
+                    <div class="input-group"><label for="orphanDate">تاريخ الميلاد</label><input id="orphanDate" type="date" required></div>
+                    <div class="input-group"><label for="orphanGuardian">اسم الوصي</label><input id="orphanGuardian" maxlength="120" required></div>
+                    <div class="input-group"><label for="orphanGuardianId">هوية الوصي (9 أرقام)</label><input id="orphanGuardianId" inputmode="numeric" maxlength="9"></div>
+                    <div class="input-group"><label for="orphanParentName">اسم الأب أو الأم المتوفّى</label><input id="orphanParentName" maxlength="120"></div>
+                    <div class="input-group"><label for="orphanParentId">هوية المتوفّى (اختياري)</label><input id="orphanParentId" inputmode="numeric" maxlength="9"></div>
+                    <div class="input-group"><label for="orphanDeath">تاريخ الوفاة (اختياري)</label><input id="orphanDeath" type="date"></div>
+                </div>
+                <button type="submit" class="btn-primary">إرسال للمراجعة</button>
+                <button type="button" class="btn-secondary" onclick="switchView('dashboard')">رجوع</button>
+            </form>
+        </div>
         <div id="addInjuredSection" class="card-box hidden">
             <h2 style="color: #ef4444; margin-bottom: 15px;">🩹 تسجيل حالة إصابة</h2>
             <form id="addInjuredForm">
@@ -721,6 +753,11 @@ body.in-app{display:block!important}
         }
         function displayBirthDate(value){ return fmtDob(value) || '-'; }
 
+        function openFamilyActivation() {
+            if (window.CAMP_RECOVERY_URL) location.assign(window.CAMP_RECOVERY_URL);
+            else switchView('firstLogin');
+        }
+
         function switchView(viewId){
             document.querySelectorAll('.card-box, #dashboardSection').forEach(el=>el.classList.add('hidden'));
             {const el=document.getElementById(viewId+'Section');el.classList.remove('hidden','view-enter');void el.offsetWidth;el.classList.add('view-enter');}
@@ -812,7 +849,14 @@ body.in-app{display:block!important}
             if(nw===cur){notify('كلمة المرور الجديدة يجب أن تختلف عن الحالية.');return;}
             const cleanKey=safeKey(digitsOf(currentId));
             u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,cur))
-              .then(()=>u.updatePassword(nw).then(()=>saveVault(cleanKey,nw).then(()=>true).catch(err=>{console.error('vault',err);return false;})))
+              .then(async () => {
+                  if (window.CAMP_RECOVERY_URL) {
+                      await campAccountRequest('change-password', {password:nw}, await u.getIdToken(true));
+                  } else {
+                      await u.updatePassword(nw);
+                      await saveVault(cleanKey,nw).catch(err=>console.error('vault',err));
+                  }
+              })
               .then(vaultOk=>{
                   notify('✅ تم تغيير كلمة المرور بنجاح.');
                   form.reset();switchView('dashboard');
@@ -829,12 +873,14 @@ body.in-app{display:block!important}
         }
         function syncVault(){ /* لم يعد يتم تخزين كلمة المرور كنص صريح */ }
 
+        let portalSectorLabel = '';
         function loadPortal(id){
             currentId=safeKey(digitsOf(id));
             return rdb.ref('portal/'+currentId).once('value').then(s=>{
                 const v=s.val();
                 if(!v){notify('لا توجد بيانات لهذه الهوية بعد، راجع الإدارة.');auth.signOut();currentId='';return;}
-                currentFamilyRow=Array.from(v.row||[]); window.famCode=v.code||''; 
+                currentFamilyRow=Array.from(v.row||[]); window.famCode=v.code||'';
+                portalSectorLabel = v.sectorLabel || currentFamilyRow[0] || '';
                 portalAids=Object.values(v.aids||{});
                 portalChildren=Object.values(v.children||{});
                 portalOrphans=Object.values(v.orphans||{});
@@ -849,7 +895,7 @@ body.in-app{display:block!important}
         function loadDashboard(){
             if(!currentFamilyRow) return;
             const T=(id,v)=>document.getElementById(id).textContent=v||'';
-            T('dashName',currentFamilyRow[1]);T('dashSector',currentFamilyRow[0]);T('dashId',currentFamilyRow[2]);
+            T('dashName',currentFamilyRow[1]);T('dashSector',portalSectorLabel);T('dashId',currentFamilyRow[2]);
             T('dashMembers',currentFamilyRow[26]);T('dashHousing',currentFamilyRow[31]);T('dashJob',currentFamilyRow[33]);T('dashStatus',currentFamilyRow[32]);
             T('dashDob', displayBirthDate(currentFamilyRow[4]));
             [[8,10,'dashW1'],[11,13,'dashW2']].forEach(w=>{
@@ -860,6 +906,7 @@ body.in-app{display:block!important}
             
             // الأيتام والمصابين
             T('dashOrphans', portalOrphans.length ? portalOrphans.map(o=>o[0]).join(', ') : 'لا يوجد أيتام مسجلين');
+            T('reportedInjuries', currentFamilyRow[41] === '' || currentFamilyRow[41] == null ? 'غير محدد' : String(currentFamilyRow[41]));
             T('dashInjured', portalInjured.length ? portalInjured.map(i=>i[0] + ' (' + i[3] + ')').join(', ') : 'لا يوجد إصابات مسجلة');
 
             // جدول الأطفال مع زر التعديل
@@ -889,7 +936,7 @@ body.in-app{display:block!important}
         /* ===== ثوابت التواصل ===== */
         const CAMP_PHONE_INTL='972599606955', CAMP_PHONE_SHOW='00972599606955', CAMP_GROUP='https://chat.whatsapp.com/KJxAeBhippD8Draz69zz4f';
         const FAM_LABELS=['القاطع','الاسم رباعي','رقم الهوية','الجنس','تاريخ الميلاد','رقم الجوال','رقم الجوال الثاني','الحالة الاجتماعية','اسم الزوجة الأولى','هوية الزوجة الأولى','ميلاد الزوجة الأولى','اسم الزوجة الثانية','هوية الزوجة الثانية','ميلاد الزوجة الثانية','(يوم-سنتين) ذكر','(يوم-سنتين) أنثى','(3-6 سنوات) ذكر','(3-6 سنوات) أنثى','(7-12 سنة) ذكر','(7-12 سنة) أنثى','(13-17 سنة) ذكر','(13-17 سنة) أنثى','(18-60 سنة) ذكر','(18-60 سنة) أنثى','(فوق 60) ذكر','(فوق 60) أنثى','العدد الكلي للأفراد','عنوان السكن الأصلي','المحافظة الأصلية','عنوان السكن الحالي','المحافظة الحالية','المسكن','الحالة','المهنة','نوع الضرر','ذوو الإعاقة','أمراض مزمنة','تعيل الأسرة امرأة؟','امرأة مرضعة/حامل؟','ملاحظات'];
-        const REQ_TYPES={db_edit_requests:'تعديل بيانات',db_children:'إضافة / تعديل طفل',db_chronic:'إضافة مريض مزمن',db_injured:'تسجيل إصابة',db_complaints:'شكوى / طلب'};
+        const REQ_TYPES={db_edit_requests:'تعديل بيانات',db_children:'إضافة / تعديل طفل',db_chronic:'إضافة مريض مزمن',db_injured:'تسجيل إصابة',db_orphans:'تسجيل يتيم',db_complaints:'شكوى / طلب'};
         const ST_TXT={pending:'قيد المراجعة',accepted:'تمت الموافقة',rejected:'مرفوض',answered:'تم الرد',sent:'أُرسل (بانتظار استلام الإدارة)'};
 
         function notify(msg){const t=document.getElementById('toast'),m=String(msg),bad=/^\s*[❌⛔⚠⏳]/u.test(m);t.textContent=m;t.className=/^\s*[❌⛔]/u.test(m)?'err':bad?'warn':'';void t.offsetWidth;t.classList.add('show');clearTimeout(notify._t);notify._t=setTimeout(()=>t.classList.remove('show'),bad?6000:3800);}
@@ -943,6 +990,8 @@ body.in-app{display:block!important}
                 const a=normV(i,oldRow[i]), b=normV(i,newRow[i]);
                 if(a!==b) out.push([FAM_LABELS[i],a||'—',b||'—']);
             }
+            const o41=normV(41,oldRow[41]), n41=normV(41,newRow[41]);
+            if(o41!==n41) out.push(['عدد المصابين',o41||'—',n41||'—']);
             return out;
         }
 
@@ -1054,6 +1103,7 @@ body.in-app{display:block!important}
             document.getElementById('edit_disab').value = currentFamilyRow[35] || '';
             document.getElementById('edit_chronic_txt').value = currentFamilyRow[36] || '';
             document.getElementById('edit_id').value = currentFamilyRow[2] || '';
+            document.getElementById('editInjuredCount').value = currentFamilyRow[41] ?? '';
             
             switchView('editData');
         }
@@ -1104,6 +1154,9 @@ body.in-app{display:block!important}
             updatedRow[38] = document.getElementById('edit_preg_nurse').value;
             updatedRow[35] = document.getElementById('edit_disab').value;
             updatedRow[36] = document.getElementById('edit_chronic_txt').value;
+            const injCountRaw = toLatin(document.getElementById('editInjuredCount').value).trim();
+            if (injCountRaw && !/^\d{1,3}$/.test(injCountRaw)) { notify('أدخل عدد المصابين من 0 إلى 999.'); return; }
+            updatedRow[41] = injCountRaw === '' ? '' : Number(injCountRaw);
             /* الحقول المقفلة: القاطع، الاسم، رقم الهوية (والملاحظات الداخلية للإدارة) */
             updatedRow[0]=currentFamilyRow[0]; updatedRow[1]=currentFamilyRow[1]; updatedRow[2]=currentFamilyRow[2]; updatedRow[39]=currentFamilyRow[39]||'';
             const chg=famDiff(currentFamilyRow,updatedRow);
@@ -1150,6 +1203,41 @@ body.in-app{display:block!important}
                 document.getElementById('ch_type').value, document.getElementById('ch_notes').value, currentFamilyRow[5]
             ]}).then(()=>{notify("✅ تم إرسال بيانات المريض للإدارة للمراجعة");noteSent('إضافة مريض مزمن'); e.target.reset(); switchView('dashboard');})
               .catch(()=>notify('❌ تعذر الإضافة'));
+        });
+
+        document.getElementById('addOrphanForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            if (!currentId || !currentFamilyRow || !checkDob('orphanDate')) return;
+            const form = event.currentTarget;
+            const button = form.querySelector('button[type="submit"]');
+            if (button.disabled) return;
+            const fid = currentId;
+            const name = document.getElementById('orphanName').value.trim();
+            const guardian = document.getElementById('orphanGuardian').value.trim();
+            const pid = digitsOf(document.getElementById('orphanId').value);
+            const guardianId = digitsOf(document.getElementById('orphanGuardianId')?.value || '');
+            const parentName = String(document.getElementById('orphanParentName')?.value || '').trim();
+            const parentId = digitsOf(document.getElementById('orphanParentId')?.value || '');
+            const death = String(document.getElementById('orphanDeath')?.value || '');
+            if (!/^\d{9}$/.test(pid)) { notify('أدخل رقم هوية من ٩ أرقام.'); return; }
+            if (guardianId && !/^\d{9}$/.test(guardianId)) { notify('أدخل هوية الوصي من ٩ أرقام.'); return; }
+            if (parentId && !/^\d{9}$/.test(parentId)) { notify('أدخل هوية المتوفّى من ٩ أرقام.'); return; }
+            if (!name || !guardian) { notify('أدخل اسم اليتيم واسم الوصي.'); return; }
+            const payload = [name, pid,
+                document.getElementById('orphanDate').value, guardian, guardianId, death, parentName, parentId, currentFamilyRow[5] || ''];
+            button.disabled = true;
+            try {
+                await rdb.ref('inbox/' + fid).push({type:'db_orphans',date:new Date().toISOString(),payload});
+                if (currentId !== fid) return;
+                notify('تم إرسال طلب تسجيل اليتيم للإدارة للمراجعة.');
+                noteSent('تسجيل يتيم');
+                form.reset();
+                switchView('dashboard');
+            } catch {
+                notify('تعذّر إرسال الطلب. حاول مرة ثانية.');
+            } finally {
+                button.disabled = false;
+            }
         });
 
         document.getElementById('addInjuredForm').addEventListener('submit', function(e) {
@@ -1387,7 +1475,7 @@ function fixDates() {
         + '<main id="appMain"></main></div><nav id="bottomNav" aria-label="التنقل">' + nav(TABS) + '</nav>';
     dash.parentNode.insertBefore(shell, dash);
     const main = $id('appMain');
-    ['dashboardSection', 'editDataSection', 'editChildSection', 'changePwdSection', 'addChildSection', 'addChronicSection', 'addInjuredSection', 'addComplaintSection', 'helpSection'].forEach(id => { const el = $id(id); if (el) main.appendChild(el); });
+    ['dashboardSection', 'editDataSection', 'editChildSection', 'changePwdSection', 'addChildSection', 'addChronicSection', 'addInjuredSection', 'addOrphanSection', 'addComplaintSection', 'helpSection'].forEach(id => { const el = $id(id); if (el) main.appendChild(el); });
 
     const act = k => { $id('userMenu').classList.add('hidden'); if (k === 'help') switchView('help'); else if (k === 'pwd') switchView('changePwd'); else if (k === 'out') $id('logoutBtn').click(); else showTab(k); };
     shell.addEventListener('click', e => { const b = e.target.closest('.nv,[data-m]'); if (b) act(b.dataset.k || b.dataset.m); });
@@ -1425,5 +1513,6 @@ function renderMsgs() {
 (function () { const mb = document.createElement('div'); mb.id = 'msgBox'; mb.dataset.tab = 'home'; $id('noticeBox').insertAdjacentElement('beforebegin', mb); })();
 
     </script>
+    <script defer src="/assets/startup-r3.js"></script>
 </body>
 </html>

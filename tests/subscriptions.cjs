@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const one=['A','Same Name','900000001'], two=['B','Same Name','900000002'], three=['C','Unique','900000003'];
+const families=[one,two,three];
+const ctx=vm.createContext({digitsOf:v=>String(v??'').replace(/\D/g,''),formatDateValue:v=>String(v??''),stockISO:d=>d==='2026-11-28'?'2026-11-28':'',toLatin:String,rowHasData:r=>r.some(Boolean)});
+vm.runInContext(fs.readFileSync(process.argv[2],'utf8'),ctx);
+const rows=ctx.subscriptionImportRows([['2026-11-28',one[2],35,'ref']],[0,1,2,3],families);
+assert.equal(ctx.subscriptionOwner(rows[0],families),one);
+assert.equal(ctx.subscriptionOwner(['2026-11-28','مساهمة',10,'Same Name'],families),undefined);
+assert.equal(ctx.subscriptionOwner(['2026-11-28','مساهمة',10,'Family Unique'],families),three);
+assert.equal(ctx.newSubscriptionMovements(rows,rows,families).length,0);
+assert.equal(ctx.newSubscriptionMovements([],rows.concat(rows),families).length,1);
+assert.throws(()=>ctx.subscriptionImportRows([['bad-date',one[2],35,'x']],[0,1,2,3],families));
+assert.throws(()=>ctx.subscriptionImportRows([['2026-11-28',one[2],0,'x']],[0,1,2,3],families));
+console.log('PASS: explicit subscription identity, ambiguous legacy name does not assign payment, safe retry and invalid movement validation.');
