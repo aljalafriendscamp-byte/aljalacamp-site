@@ -11,7 +11,7 @@
 ## النشر على Render
 
 يوجد ملف `render.yaml` في جذر المستودع جاهز للنشر على Render (`rootDir: recovery-service`، `healthCheckPath: /healthz`):
-- حدّد `CAMP_FIREBASE_PROJECT=aljalacamp` (أو `aljalacamp-test` لبيئة الاختبار).
+- حدّد `HOST=0.0.0.0` و`CAMP_FIREBASE_PROJECT=aljalacamp` (أو `aljalacamp-test` لبيئة الاختبار).
 - أدخل `CAMP_FIREBASE_WEB_API_KEY`، و`CAMP_PUBLIC_SERVICE_URL` (رابط الخدمة الفعلي على Render مثل `https://aljalacamp-recovery.onrender.com`)، وملف حساب الخدمة في `/etc/secrets/firebase-service-account.json`.
 - بعد تفعيل الخدمة والتأكد من استجابة `/healthz` وظهور صفحة التفعيل `/` بعنوان `مخيم الأصدقاء الجلاء` ورابط العودة الصحيح، ضع رابط الخدمة في `public/assets/camp-recovery-config.js` داخل `window.CAMP_RECOVERY_URL`.
 
