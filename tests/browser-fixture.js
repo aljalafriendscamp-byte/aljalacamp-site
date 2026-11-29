@@ -145,6 +145,10 @@ async function verify() {
     assert(localDB.db_stock.length === 1 && localDB.db_stock[0][3] === 3, 'stock import lost the numeric quantity');
     const signImgs = Array.from(document.querySelectorAll('.dev-sign img'));
     assert(signImgs.length === 2 && signImgs.every(img => img.complete && img.naturalWidth > 0), 'developer signature image missing or failed to load');
+    const signLinks = Array.from(document.querySelectorAll('a.dev-sign'));
+    assert(signLinks.length === 2 && signLinks.every(a => a.getAttribute('href') === 'https://wa.me/972567074041'), 'developer signature WhatsApp link missing');
+    signLinks.forEach(a => { a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click(); });
+    assert(Array.from(document.querySelectorAll('.dev-wa-num')).every(el => !el.hidden && el.textContent.includes('+972567074041')), 'developer WhatsApp number did not reveal on click');
     document.body.dataset.testResult = 'PASS';
 }
 

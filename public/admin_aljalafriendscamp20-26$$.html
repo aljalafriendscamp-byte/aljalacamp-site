@@ -557,13 +557,20 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
 .ck-item.on{background:var(--accent-l)}.ck-ic{font-size:18px;width:28px;text-align:center}.ck-t{flex:1;font-weight:600}.ck-item small{color:var(--muted)}
 .ck-empty{padding:24px;text-align:center;color:var(--muted)}.ck-foot{padding:8px 16px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);background:#fafbfc}
 .stat.low{box-shadow:0 0 0 2px #e5566d inset!important}
-.dev-sign{display:flex;align-items:center;justify-content:center;gap:10px;width:fit-content;margin:22px auto 6px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(15,23,42,.04);border:1px solid rgba(15,23,42,.08);color:var(--muted);font-size:12px;font-weight:600}
+.dev-sign-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:fit-content;margin:22px auto 6px}
+.dev-sign-wrap.login-sign{margin:16px auto 0}
+.dev-sign{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(15,23,42,.04);border:1px solid rgba(15,23,42,.08);color:var(--muted);font-size:12px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.dev-sign:hover{transform:translateY(-1px);border-color:rgba(37,211,102,.55);box-shadow:0 4px 12px rgba(15,23,42,.1)}
 .dev-sign img{width:32px;height:32px;border-radius:50%;display:block;object-fit:cover;box-shadow:0 2px 8px rgba(15,23,42,.22)}
 .dev-sign b{color:var(--ink);font-weight:800;letter-spacing:.2px}
-.dev-sign.login-sign{margin:16px auto 0;padding:5px 12px 5px 7px;font-size:11.5px}
+.dev-sign-wrap.login-sign .dev-sign{padding:5px 12px 5px 7px;font-size:11.5px}
+.dev-wa-num{font-size:12px;font-weight:700;color:#0f766e;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.32);border-radius:999px;padding:3px 12px}
+.dev-wa-num[hidden]{display:none!important}
+.dev-wa-num a{color:inherit;text-decoration:none}
 [data-admin-theme=dark] .dev-sign{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#94a3b8}
 [data-admin-theme=dark] .dev-sign b{color:#f1f5f9}
-@media print{.dev-sign{display:none!important}}
+[data-admin-theme=dark] .dev-wa-num{color:#4ade80;background:rgba(37,211,102,.14);border-color:rgba(74,222,128,.3)}
+@media print{.dev-sign,.dev-sign-wrap,.dev-wa-num{display:none!important}}
 
     </style>
 </head>
@@ -577,7 +584,10 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             <div class="input-group"><label for="admPass">كلمة المرور</label><div class="pw-wrap"><input type="password" id="admPass" required autocomplete="current-password"><button type="button" id="admPassToggle">إظهار</button></div></div>
             <div id="loginError" role="alert"></div>
             <button class="btn btn-blue" id="admLoginBtn">دخول</button>
-            <div class="dev-sign login-sign"><img src="/assets/7ay-signature.png" alt="7AY Software Engineer" width="32" height="32"><span>تصميم وتطوير · <b dir="ltr">7AY Software Engineer</b></span></div>
+            <div class="dev-sign-wrap login-sign">
+                <a class="dev-sign" href="https://wa.me/972567074041" target="_blank" rel="noopener noreferrer" title="واتساب: +972567074041" onclick="var el=this.nextElementSibling;if(el)el.hidden=false;"><img src="/assets/7ay-signature.png" alt="7AY Software Engineer" width="32" height="32"><span>تصميم وتطوير · <b dir="ltr">7AY Software Engineer</b></span></a>
+                <div class="dev-wa-num" hidden><span>واتساب:</span> <a href="https://wa.me/972567074041" target="_blank" rel="noopener noreferrer" dir="ltr">+972567074041</a></div>
+            </div>
         </form>
     </div>
     
@@ -1195,7 +1205,10 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 </div>
             </div>
 
-            <footer class="dev-sign"><img src="/assets/7ay-signature.png" alt="7AY Software Engineer" width="32" height="32"><span>تصميم وتطوير · <b dir="ltr">7AY Software Engineer</b></span></footer>
+            <footer class="dev-sign-wrap">
+                <a class="dev-sign" href="https://wa.me/972567074041" target="_blank" rel="noopener noreferrer" title="واتساب: +972567074041" onclick="var el=this.nextElementSibling;if(el)el.hidden=false;"><img src="/assets/7ay-signature.png" alt="7AY Software Engineer" width="32" height="32"><span>تصميم وتطوير · <b dir="ltr">7AY Software Engineer</b></span></a>
+                <div class="dev-wa-num" hidden><span>واتساب:</span> <a href="https://wa.me/972567074041" target="_blank" rel="noopener noreferrer" dir="ltr">+972567074041</a></div>
+            </footer>
         </main>
     </div>
 

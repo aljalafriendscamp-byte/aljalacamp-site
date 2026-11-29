@@ -62,6 +62,12 @@ async function verify() {
     assert(window.famCode === 'A001' && portalAids[0][3] === 'Food A', 'portal refresh changed aid or code');
     const signImg = document.querySelector('.dev-sign img');
     assert(signImg && signImg.complete && signImg.naturalWidth > 0, 'portal signature image missing or failed to load');
+    const signLink = document.querySelector('a.dev-sign');
+    assert(signLink && signLink.getAttribute('href') === 'https://wa.me/972567074041', 'portal signature WhatsApp link missing');
+    signLink.addEventListener('click', e => e.preventDefault(), { once: true });
+    signLink.click();
+    const waReveal = document.querySelector('.dev-wa-num');
+    assert(waReveal && !waReveal.hidden && waReveal.textContent.includes('+972567074041'), 'portal WhatsApp number did not reveal on click');
     document.body.dataset.testResult = 'PASS';
 }
 

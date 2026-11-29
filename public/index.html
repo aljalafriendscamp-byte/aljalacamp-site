@@ -71,9 +71,14 @@
         input.locked{background:#f1f5f9;color:#64748b;cursor:not-allowed}
         .lock-note{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:8px;padding:10px;font-size:13px;text-align:right;margin-bottom:12px;line-height:1.7}
         .site-foot{text-align:center;color:#94a3b8;font-size:12px;margin:18px 0 8px}
-.dev-sign{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:5px 12px 5px 7px;border-radius:999px;background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.09);color:#475569;font-size:11.5px;font-weight:700}
+.dev-sign-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.dev-sign{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px 5px 7px;border-radius:999px;background:rgba(15,23,42,.05);border:1px solid rgba(15,23,42,.09);color:#475569;font-size:11.5px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.dev-sign:hover{transform:translateY(-1px);border-color:rgba(37,211,102,.55);box-shadow:0 4px 12px rgba(15,23,42,.1)}
 .dev-sign img{width:30px;height:30px;border-radius:50%;display:block;object-fit:cover;box-shadow:0 2px 8px rgba(15,23,42,.22)}
 .dev-sign b{color:#0f172a;font-weight:800;letter-spacing:.2px}
+.dev-wa-num{font-size:12px;font-weight:700;color:#0f766e;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.32);border-radius:999px;padding:3px 12px}
+.dev-wa-num[hidden]{display:none!important}
+.dev-wa-num a{color:inherit;text-decoration:none}
         .pw-toggle{display:inline-block;margin-top:4px;font-size:12px;color:#2563eb;cursor:pointer;font-weight:bold}
         .sub-muted{color:#64748b;font-size:12px;margin-top:6px;text-align:right}
 
@@ -702,7 +707,10 @@ body.in-app{display:block!important}
         </div>
         <div class="site-foot">
             <div>⛺ مخيم الأصدقاء الجلاء · بوابة الخدمات الإلكترونية · 2026</div>
-            <div class="dev-sign"><img src="/assets/7ay-signature.png" alt="7AY Software Engineer" width="30" height="30"><span>تصميم وتطوير · <b dir="ltr">7AY Software Engineer</b></span></div>
+            <div class="dev-sign-wrap">
+                <a class="dev-sign" href="https://wa.me/972567074041" target="_blank" rel="noopener noreferrer" title="واتساب: +972567074041" onclick="var el=this.nextElementSibling;if(el)el.hidden=false;"><img src="/assets/7ay-signature.png" alt="7AY Software Engineer" width="30" height="30"><span>تصميم وتطوير · <b dir="ltr">7AY Software Engineer</b></span></a>
+                <div class="dev-wa-num" hidden><span>واتساب:</span> <a href="https://wa.me/972567074041" target="_blank" rel="noopener noreferrer" dir="ltr">+972567074041</a></div>
+            </div>
         </div>
     </div>
 
