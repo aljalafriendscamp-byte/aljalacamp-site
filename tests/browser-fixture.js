@@ -77,6 +77,17 @@ async function verify() {
     performGlobalSearch();
     await new Promise(r => setTimeout(r, 40));
     assert(document.getElementById('searchHistory').textContent.includes('Food A'), 'searchHistory missing in global search');
+    localDB.claims = {'uid-1': {id}};
+    switchTab('settings');
+    assert(!document.querySelector('.settings-pane[data-sec="general"]').hidden, 'general settings pane hidden');
+    assert(document.getElementById('settingsSyncBtn') && document.getElementById('settingsLogoutBtn'), 'missing settings sync or logout buttons');
+    openSettingsSection('quality');
+    assert(!document.querySelector('.settings-pane[data-sec="quality"]').hidden && document.getElementById('qualContent').innerHTML.length > 0, 'quality pane failed inside settings');
+    openSettingsSection('passwords');
+    assert(document.getElementById('passwordsTable').textContent.includes('إظهار كلمة المرور'), 'managed password reveal button missing');
+    openSettingsSection('audit');
+    assert(!document.querySelector('.settings-pane[data-sec="audit"]').hidden, 'audit pane failed inside settings');
+    localDB.claims = {};
     localDB.db_families = [first, second];
     localDB.db_edit_requests = [{id, name:first[1], rid:'synthetic-request', newData:first.slice(0,40)}];
     rejectRequest(0);

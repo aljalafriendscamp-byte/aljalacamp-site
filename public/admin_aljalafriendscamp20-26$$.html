@@ -581,14 +581,11 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             <ul id="sidebarMenu">
                 <li id="nav-vulnerable" hidden onclick="switchTab('vulnerable')">الأسر الهشّة</li>
                 <li id="nav-family-history" hidden onclick="switchTab('family-history')">📋 سجل الأسرة</li>
-                <li id="nav-settings" onclick="switchTab('settings')">⚙️ الإعدادات</li>
                 <li id="nav-dashboard" onclick="switchTab('dashboard')" style="background-color:#7c3aed;font-weight:bold;">📊 لوحة المؤشرات</li>
                 <li id="nav-quick" onclick="switchTab('quick')" style="background-color:#0d9488;font-weight:bold;">⚡ توزيع سريع</li>
                 <li id="nav-search" onclick="switchTab('search')" style="background-color: #0284c7; font-weight: bold;">🔍 البحث الشامل</li>
                 <li id="nav-requests" onclick="switchTab('requests')" style="background-color: #475569;">🔔 طلبات وشكاوى <span id="reqBadge" class="badge" style="display:none;">0</span></li>
                 <li id="nav-ann" onclick="switchTab('ann')" style="background-color:#b45309;">📢 إعلانات للعائلات</li>
-                <li id="nav-quality" onclick="switchTab('quality')" style="background-color:#334155;">🧪 فحص جودة البيانات</li>
-                <li id="nav-passwords" onclick="switchTab('passwords')" style="background-color: #0f172a; color: #38bdf8;">🔑 كشف كلمات المرور</li>
                 <li id="nav-families" class="active" onclick="switchTab('families')">👥 قاعدة الأسر</li>
                 <li id="nav-aids" onclick="switchTab('aids')">📦 كشف الاستلام</li>
                 <li id="nav-injured" onclick="switchTab('injured')">🩹 كشف المصابين</li>
@@ -597,7 +594,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 <li id="nav-chronic" onclick="switchTab('chronic')">💊 الأمراض المزمنة</li>
                 <li id="nav-fund" onclick="switchTab('fund')">💰 صندوق المخيم</li>
                 <li id="nav-subscribers" onclick="switchTab('subscribers')" style="background-color: #059669; margin-top: 10px;">💸 دافعو الاشتراك</li>
-                <li id="nav-audit" onclick="switchTab('audit')" style="background-color:#334155;margin-top:10px;">🕵️ سجل العمليات</li>
+                <li id="nav-settings" onclick="switchTab('settings')" style="margin-top: 10px;">⚙️ الإعدادات</li>
             </ul>
         </aside>
 
@@ -606,30 +603,78 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
 
             <!-- لوحة المؤشرات -->
             <section id="settings-tab" class="tab-content" aria-labelledby="settingsTitle">
-                <div class="header"><h1 id="settingsTitle">الإعدادات</h1></div>
-                <div class="card"><h2>مظهر لوحة الإدارة</h2>
-                    <label for="adminTheme">المظهر على هذا الجهاز</label>
-                    <select id="adminTheme"><option value="light">فاتح</option><option value="dark">ليلي</option><option value="system">حسب إعدادات الجهاز</option></select>
+                <div class="header"><h1 id="settingsTitle">⚙️ الإعدادات</h1></div>
+                <nav class="settings-tabs" aria-label="أقسام الإعدادات">
+                    <button type="button" class="settings-tab-btn active" data-sec="general" onclick="openSettingsSection('general')">⚙️ عام والحساب</button>
+                    <button type="button" class="settings-tab-btn" data-sec="sectors" onclick="openSettingsSection('sectors')">🏘️ القواطع</button>
+                    <button type="button" class="settings-tab-btn" data-sec="quality" onclick="openSettingsSection('quality')">🧪 فحص الجودة</button>
+                    <button type="button" class="settings-tab-btn" data-sec="passwords" onclick="openSettingsSection('passwords')">🔑 كشف كلمات المرور</button>
+                    <button type="button" class="settings-tab-btn" data-sec="audit" onclick="openSettingsSection('audit')">🕵️ سجل العمليات</button>
+                </nav>
+                <div class="settings-pane" data-sec="general">
+                    <div class="card"><h2>الحساب والمزامنة</h2>
+                        <p id="settingsWhoami" class="settings-account-meta"></p>
+                        <div class="settings-account-actions">
+                            <button type="button" id="settingsSyncBtn" class="btn btn-blue" onclick="syncPortalsFromSettings()">🔄 مزامنة بوابات العائلة</button>
+                            <button type="button" id="settingsLogoutBtn" class="btn btn-red" onclick="auth.signOut().then(() => location.reload())">🚪 تسجيل الخروج</button>
+                        </div>
+                    </div>
+                    <div class="card"><h2>مظهر لوحة الإدارة</h2>
+                        <label for="adminTheme">المظهر على هذا الجهاز</label>
+                        <select id="adminTheme"><option value="light">فاتح</option><option value="dark">ليلي</option><option value="system">حسب إعدادات الجهاز</option></select>
+                    </div>
+                    <div class="card"><h2>تفضيلات العمل على هذا الجهاز</h2><label for="startTab">صفحة البداية بعد الدخول</label><select id="startTab"><option value="dashboard">لوحة المؤشرات</option><option value="families">كشف الأسر</option><option value="requests">الطلبات</option><option value="aids">المساعدات</option></select><label for="rowSpacing">تباعد صفوف الكشوفات</label><select id="rowSpacing"><option value="normal">عادي</option><option value="compact">متقارب</option></select></div>
+                    <div class="card"><h2>تغيير كلمة سر حسابي</h2>
+                        <form id="adminPasswordForm">
+                            <label for="adminCurrentPassword">كلمة السر الحالية</label><input id="adminCurrentPassword" type="password" autocomplete="current-password" required>
+                            <label for="adminNewPassword">كلمة السر الجديدة (8 خانات على الأقل)</label><input id="adminNewPassword" type="password" autocomplete="new-password" minlength="8" required>
+                            <label for="adminConfirmPassword">تأكيد كلمة السر الجديدة</label><input id="adminConfirmPassword" type="password" autocomplete="new-password" required>
+                            <button class="btn btn-green" type="submit">حفظ كلمة السر</button>
+                            <p id="adminPasswordStatus" role="status" aria-live="polite"></p>
+                        </form>
+                    </div>
                 </div>
-                <div class="card"><h2>تفضيلات العمل على هذا الجهاز</h2><label for="startTab">صفحة البداية بعد الدخول</label><select id="startTab"><option value="dashboard">لوحة المؤشرات</option><option value="families">كشف الأسر</option><option value="requests">الطلبات</option><option value="aids">المساعدات</option></select><label for="rowSpacing">تباعد صفوف الكشوفات</label><select id="rowSpacing"><option value="normal">عادي</option><option value="compact">متقارب</option></select></div>
-                <div class="card" id="sectorSettings" hidden>
-                    <h2>القواطع</h2>
-                    <form id="sectorNameForm" onsubmit="saveSectorName(event)">
-                        <label for="sectorKey">القاطع</label>
-                        <select id="sectorKey" onchange="document.getElementById('sectorLabel').value = this.value ? sectorName(this.value) : ''"></select>
-                        <label for="sectorLabel">اسم العرض</label>
-                        <input id="sectorLabel" maxlength="60" required>
-                        <button class="btn btn-green" type="submit">حفظ القاطع</button>
-                    </form>
+                <div class="settings-pane" data-sec="sectors" hidden>
+                    <div class="card" id="sectorSettings" hidden>
+                        <h2>القواطع</h2>
+                        <form id="sectorNameForm" onsubmit="saveSectorName(event)">
+                            <label for="sectorKey">القاطع</label>
+                            <select id="sectorKey" onchange="document.getElementById('sectorLabel').value = this.value ? sectorName(this.value) : ''"></select>
+                            <label for="sectorLabel">اسم العرض</label>
+                            <input id="sectorLabel" maxlength="60" required>
+                            <button class="btn btn-green" type="submit">حفظ القاطع</button>
+                        </form>
+                    </div>
                 </div>
-                <div class="card"><h2>تغيير كلمة سر حسابي</h2>
-                    <form id="adminPasswordForm">
-                        <label for="adminCurrentPassword">كلمة السر الحالية</label><input id="adminCurrentPassword" type="password" autocomplete="current-password" required>
-                        <label for="adminNewPassword">كلمة السر الجديدة (8 خانات على الأقل)</label><input id="adminNewPassword" type="password" autocomplete="new-password" minlength="8" required>
-                        <label for="adminConfirmPassword">تأكيد كلمة السر الجديدة</label><input id="adminConfirmPassword" type="password" autocomplete="new-password" required>
-                        <button class="btn btn-green" type="submit">حفظ كلمة السر</button>
-                        <p id="adminPasswordStatus" role="status" aria-live="polite"></p>
-                    </form>
+                <div class="settings-pane" data-sec="quality" hidden>
+                    <div id="quality-tab">
+                        <div class="btn-group-tools"><button type="button" class="btn btn-blue" onclick="loadQuality()">🔄 إعادة فحص جودة البيانات</button></div>
+                        <p style="color:#64748b;font-size:12px;margin-bottom:12px;">يكشف التكرارات والبيانات الناقصة أو غير المنطقية لتصحيحها قبل التوزيع.</p>
+                        <div id="qualContent"></div>
+                    </div>
+                </div>
+                <div class="settings-pane" data-sec="passwords" hidden>
+                    <div id="passwords-tab">
+                        <div class="card" id="vaultPanel" style="border-top-color:#f59e0b;"></div>
+                        <div class="card">
+                            <h2 class="card-title">🔑 قائمة كلمات المرور المسجلة للبوابة</h2>
+                            <input type="text" id="pwSearch" oninput="loadPasswordsTable()" placeholder="بحث بالاسم أو رقم الهوية..." style="width:100%;margin-bottom:10px;padding:10px;border:2px solid #38bdf8;">
+                            <div class="table-responsive"><table id="passwordsTable"><thead><tr><th>#</th><th>رقم الهوية</th><th>اسم رب الأسرة</th><th>كلمة المرور</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-pane" data-sec="audit" hidden>
+                    <div id="audit-tab">
+                        <div class="card">
+                            <h2 class="card-title">🕵️ سجل العمليات</h2>
+                            <div class="btn-group-tools">
+                                <input type="text" id="auditSearch" oninput="loadAudit()" placeholder="بحث في السجل..." style="flex:1;min-width:200px;">
+                                <button type="button" class="btn btn-blue" onclick="exportAudit()">📥 تصدير إكسل</button>
+                            </div>
+                            <div class="table-responsive"><table id="auditTable"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody></tbody></table></div>
+                            <p style="font-size:12px;color:#64748b;margin-top:8px;">يعرض آخر 300 عملية.</p>
+                        </div>
+                    </div>
                 </div>
             </section>
             <section id="vulnerable-tab" class="tab-content" aria-labelledby="vulnerableTitle">
@@ -709,24 +754,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 </div>
             </div>
 
-            <!-- فحص الجودة -->
-            <div id="quality-tab" class="tab-content">
-                <div class="header"><h1>🧪 فحص جودة البيانات</h1><p style="color:#64748b;font-size:12px;margin-top:4px;">يكشف التكرارات والبيانات الناقصة أو غير المنطقية لتصحيحها قبل التوزيع.</p></div>
-                <div id="qualContent"></div>
-            </div>
 
-            <!-- سجل العمليات -->
-            <div id="audit-tab" class="tab-content">
-                <div class="header"><h1>🕵️ سجل العمليات</h1></div>
-                <div class="card">
-                    <div class="btn-group-tools">
-                        <input type="text" id="auditSearch" oninput="loadAudit()" placeholder="بحث في السجل..." style="flex:1;min-width:200px;">
-                        <button class="btn btn-blue" style="margin:0;" onclick="exportAudit()">📥 تصدير إكسل</button>
-                    </div>
-                    <div class="table-responsive"><table id="auditTable"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody></tbody></table></div>
-                    <p style="font-size:12px;color:#64748b;margin-top:8px;">يعرض آخر 300 عملية.</p>
-                </div>
-            </div>
 
             <!-- 0.2 البحث الشامل -->
             <div id="search-tab" class="tab-content">
@@ -804,16 +832,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 </div>
             </div>
 
-            <!-- 0.1 كشف كلمات المرور -->
-            <div id="passwords-tab" class="tab-content">
-                <div class="header"><h1>🔑 حسابات العائلات وكلمات المرور</h1></div>
-                <div class="card" id="vaultPanel" style="border-top-color:#f59e0b;"></div>
-                <div class="card">
-                    <h2 class="card-title">قائمة كلمات المرور المسجلة للبوابة</h2>
-                    <input type="text" id="pwSearch" oninput="loadPasswordsTable()" placeholder="بحث بالاسم أو رقم الهوية..." style="width:100%;margin-bottom:10px;padding:10px;border:2px solid #38bdf8;">
-                    <div class="table-responsive"><table id="passwordsTable"><thead><tr><th>#</th><th>رقم الهوية</th><th>اسم رب الأسرة</th><th>كلمة المرور</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
-                </div>
-            </div>
+
             
             <!-- 1. قاعدة الأسر -->
             <div id="families-tab" class="tab-content active-tab">
@@ -1711,28 +1730,23 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 synced = true;
                 document.getElementById('loginOverlay').style.display = 'none';
                 const _sl = document.getElementById('syncLoader'); if (_sl) _sl.style.display = 'block';
-                document.getElementById('whoami').textContent = (auth.currentUser.email || '') + ' · ' + (isLimited ? 'مشرف محدود' : 'مدير');
+                const whoText = (auth.currentUser.email || '') + ' · ' + (isLimited ? 'مشرف محدود' : 'مدير');
+                document.getElementById('whoami').textContent = whoText;
+                const sWho = document.getElementById('settingsWhoami'); if (sWho) sWho.textContent = 'الحساب الحالي: ' + whoText;
                 audit('تسجيل دخول', isLimited ? 'مشرف محدود' : 'مدير');
 
                 if (isLimited) {
-                    const passNav = document.getElementById('nav-passwords');
                     const fundNav = document.getElementById('nav-fund');
                     const subNav = document.getElementById('nav-subscribers');
-                    if (passNav) passNav.style.display = 'none';
                     if (fundNav) fundNav.style.display = 'none';
                     if (subNav) subNav.style.display = 'none';
-                    ['nav-audit','nav-ann','nav-stock'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
-                }
-
-                const li = document.createElement('li');
-                li.textContent = '🚪 تسجيل الخروج';
-                li.style.color = '#fca5a5';
-                li.onclick = () => auth.signOut().then(() => location.reload());
-                document.getElementById('sidebarMenu').appendChild(li);
-                if (!isLimited) {
-                    const sy = document.createElement('li'); sy.textContent = '🔄 مزامنة بوابة العائلات'; sy.title = 'إعادة نشر بيانات كل الأسر إلى بوابة العائلات';
-                    sy.onclick = () => { toast('جارٍ مزامنة البوابة...', 'warn', 2000); publishPortal().then(() => toast('تمت مزامنة بيانات البوابة لكل الأسر')).catch(err => toast('❌ تعذرت المزامنة: ' + (err.message || err), 'err')); };
-                    document.getElementById('sidebarMenu').insertBefore(sy, li);
+                    ['nav-ann','nav-stock'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+                    ['sectors','passwords','audit'].forEach(sec => {
+                        const btn = document.querySelector('.settings-tab-btn[data-sec="' + sec + '"]');
+                        if (btn) btn.hidden = true;
+                    });
+                    const syncBtn = document.getElementById('settingsSyncBtn');
+                    if (syncBtn) syncBtn.hidden = true;
                 }
                 enhanceNav();
 
@@ -2002,8 +2016,35 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             if (currentTab) refreshNow();
         }
 
+        let currentSettingsSec = 'general';
+        function syncPortalsFromSettings() {
+            if (isLimited) return;
+            toast('جارٍ مزامنة البوابة...', 'warn', 2000);
+            publishPortal()
+                .then(() => toast('تمت مزامنة بيانات البوابة لكل الأسر'))
+                .catch(err => toast('❌ تعذرت المزامنة: ' + (err.message || err), 'err'));
+        }
+        function openSettingsSection(sec) {
+            if (['sectors', 'passwords', 'audit'].includes(sec) && isLimited) sec = 'general';
+            if (!['general', 'sectors', 'quality', 'passwords', 'audit'].includes(sec)) sec = 'general';
+            currentSettingsSec = sec;
+            document.querySelectorAll('#settings-tab .settings-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.sec === sec);
+            });
+            document.querySelectorAll('#settings-tab .settings-pane').forEach(pane => {
+                pane.hidden = pane.dataset.sec !== sec;
+            });
+            if (sec === 'sectors') renderSectorSettings();
+            if (sec === 'quality') loadQuality();
+            if (sec === 'passwords') { warmAccountService(); loadPasswordsTable(); }
+            if (sec === 'audit') loadAudit();
+        }
         function switchTab(tabName, silent) {
-            if (['family-history', 'vulnerable'].includes(tabName) && ROLE !== 'super_admin') return;
+            if (['family-history', 'vulnerable', 'passwords', 'audit'].includes(tabName) && ROLE !== 'super_admin') return;
+            if (['quality', 'passwords', 'audit'].includes(tabName)) {
+                currentSettingsSec = tabName;
+                tabName = 'settings';
+            }
             if (!silent) {
                 toggleMenu(false);
                 document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active-tab', 'tab-enter'));
@@ -2015,15 +2056,12 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 const sc = document.querySelector('.content'); if (sc) sc.scrollTop = 0;
             }
             
-            if(tabName === 'settings') { renderSectorSettings(); }
+            if(tabName === 'settings') { openSettingsSection(currentSettingsSec); }
             if(tabName === 'vulnerable') { renderVulnerable(); }
             if(tabName === 'dashboard') { loadDashboard(); }
             if(tabName === 'quick') { loadQuick(); }
             if(tabName === 'ann') { loadAnn(); }
-            if(tabName === 'quality') { loadQuality(); }
-            if(tabName === 'audit') { loadAudit(); }
             if(tabName === 'requests') { loadRequests(); loadComplaints(); loadPendingAddRequests(); }
-            if(tabName === 'passwords') { warmAccountService(); loadPasswordsTable(); }
             if(tabName === 'families') { loadTable('db_families', 'familiesTable', 40); }
             if(tabName === 'aids') { 
                 const dt = document.getElementById('aidReceivedDate'); if (dt && !dt.value) dt.value = today();
@@ -2461,6 +2499,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                         output.value = result.link || result.password;
                         output.hidden = false;
                         output.select();
+                        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(output.value).catch(() => {});
                     }
                     audit(titles[action], '', id);
                     status.textContent = action === 'set-password' ? 'تم تعيين كلمة المرور للحساب الحالي.' : 'تم تجهيز النتيجة.';
@@ -2479,8 +2518,10 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         }
 
         function loadPasswordsTable() {
-            if (!window.CAMP_RECOVERY_URL) renderVaultPanel();
             const vault = localDB.pwvault || {}, tbody = document.querySelector('#passwordsTable tbody');
+            const hasVaultEntries = Object.values(vault).some(v => typeof v === 'string' && v.startsWith(VAULT_PRE));
+            if (!window.CAMP_RECOVERY_URL || hasVaultEntries) renderVaultPanel();
+            else { const vp = document.getElementById('vaultPanel'); if (vp) vp.innerHTML = '<h2 class="card-title">🔐 خدمة كلمات المرور المُدارة</h2><p>يتم إظهار كلمات المرور وتعيينها وإصدار روابط الاستعادة مباشرة عبر خدمة الحسابات بعد التحقق من كلمة مرور المدير.</p>'; }
             const q = (document.getElementById('pwSearch').value || '').trim().toLowerCase(); tbody.innerHTML = ''; let n = 0; const prow = [];
             const claimed = new Set(Object.values(localDB.claims || {}).map(c => c && safeKey(String(c.id))));
             getDB('db_families').forEach(fam => {
@@ -2488,14 +2529,14 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 const cleanKey = safeKey(digitsOf(fam[2])), pw = vault[cleanKey] || vault[safeKey(fam[2])]; n++;
                 const active = !!pw || claimed.has(cleanKey);
                 let pwCell = '—';
-                if (!window.CAMP_RECOVERY_URL && pw) pwCell = String(pw).startsWith(VAULT_PRE)
+                if (pw) pwCell = String(pw).startsWith(VAULT_PRE)
                     ? '<button class="btn btn-blue" style="margin:0;padding:3px 8px;font-size:11px;" onclick="revealPw(\'' + esc(cleanKey) + '\',this)">🔓 إظهار</button>'
                     : '<span class="warn">⚠️ غير مشفرة</span>';
                 const bs = 'margin:0 2px;padding:4px 8px;font-size:11px;';
                 let btns = cleanKey ? '<button class="btn btn-green" style="' + bs + '" onclick="adminSetPw(\'' + esc(cleanKey) + '\')">🔑 تفعيل كلمة المرور</button><button class="btn btn-blue" style="' + bs + '" onclick="adminReactivate(\'' + esc(cleanKey) + '\')">♻️ إعادة تفعيل الحساب</button>' : '';
                 if (window.CAMP_RECOVERY_URL) {
                     const actions = [['set-password', 'تعيين كلمة مرور'], ['reset-link', 'رابط الاستعادة']];
-                    if (window.CAMP_ENABLE_PASSWORD_REVEAL) actions.push(['reveal', 'إظهار كلمة المرور المُدارة']);
+                    if (window.CAMP_ENABLE_PASSWORD_REVEAL) actions.push(['reveal', '🔓 إظهار كلمة المرور']);
                     btns = /^\d{9}$/.test(cleanKey) && claimed.has(cleanKey) ? actions.map(([action, label]) =>
                         '<button type="button" class="btn btn-blue" onclick="openAccountServiceAction(\'' + cleanKey + '\',\'' + action + '\')">' +
                         label + '</button>').join(' ') : '';
@@ -3268,7 +3309,7 @@ function refreshNow() {
     switchTab(a.id.split('-')[0], true);
     if (sc) sc.scrollTop = y;
 }
-const TAB_KEYS = {vulnerable: ['db_families', 'config'], families: ['db_families', 'config', 'db_aids'], aids: ['db_aids', 'db_families'], injured: ['db_injured'], orphans: ['db_orphans'], children: ['db_children', 'db_families'], chronic: ['db_chronic'], fund: ['db_fund'], stock: ['db_stock', 'config'], reports: [], audit: ['db_audit'], ann: ['db_announcements'], passwords: ['db_passwords', 'pwvault', 'claims', 'db_families'], requests: ['db_edit_requests', 'db_complaints', 'db_children_reqs', 'db_chronic_reqs', 'db_injured_reqs', 'db_orphans_reqs', 'db_families', 'db_reqlog']};
+const TAB_KEYS = {settings: ['db_families', 'config', 'db_passwords', 'pwvault', 'claims', 'db_audit', 'db_children', 'db_aids'], vulnerable: ['db_families', 'config'], families: ['db_families', 'config', 'db_aids'], aids: ['db_aids', 'db_families'], injured: ['db_injured'], orphans: ['db_orphans'], children: ['db_children', 'db_families'], chronic: ['db_chronic'], fund: ['db_fund'], stock: ['db_stock', 'config'], reports: [], ann: ['db_announcements'], requests: ['db_edit_requests', 'db_complaints', 'db_children_reqs', 'db_chronic_reqs', 'db_injured_reqs', 'db_orphans_reqs', 'db_families', 'db_reqlog']};
 function refreshActive(key) {
     const a0 = document.querySelector('.tab-content.active-tab'), tk = a0 && TAB_KEYS[a0.id.split('-')[0]];
     if (key && tk && !tk.includes(key)) return; // تحديث لا يخص الصفحة المفتوحة
@@ -3309,7 +3350,7 @@ function enhanceNav() {
     });
 }
 function addNavGroups() {
-    [['nav-dashboard', 'نظرة عامة'], ['nav-requests', 'المتابعة'], ['nav-families', 'الكشوفات'], ['nav-fund', 'المالية'], ['nav-audit', 'النظام']].forEach(([id, label]) => {
+    [['nav-dashboard', 'نظرة عامة'], ['nav-requests', 'المتابعة'], ['nav-families', 'الكشوفات'], ['nav-fund', 'المالية'], ['nav-settings', 'النظام']].forEach(([id, label]) => {
         const li = document.getElementById(id); if (!li || li.previousElementSibling && li.previousElementSibling.classList.contains('nav-group')) return;
         const g = document.createElement('li'); g.className = 'nav-group'; g.setAttribute('aria-hidden', 'true'); g.textContent = label;
         li.parentNode.insertBefore(g, li);
@@ -3702,7 +3743,7 @@ const ADV = (function () {
     }
     function init() {
         document.querySelectorAll('.tab-content table[id]').forEach(t => {
-            if (t.closest('#globalSearchResult') || t.closest('#modalBox')) return;
+            if (t.closest('#globalSearchResult') || t.closest('#modalBox') || t.id === 'passwordsTable' || t.id === 'auditTable') return;
             mount(t);
         });
     }

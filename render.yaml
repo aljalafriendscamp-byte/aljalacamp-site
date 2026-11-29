@@ -23,6 +23,6 @@ services:
       - key: CAMP_PASSWORD_ENCRYPTION_KEY
         sync: false
       - key: CAMP_ENABLE_PASSWORD_REVEAL
-        value: "false"
+        value: "true"
       - key: GOOGLE_APPLICATION_CREDENTIALS
         value: /etc/secrets/firebase-service-account.json
