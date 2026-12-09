@@ -24,6 +24,7 @@ headers[4]='تاريخ الميلاد';
 c.exportRowsToExcel(headers,[incoming],'synthetic.xlsx','Synthetic');
 const sheet=XLSX.read(bytes,{type:'buffer',cellDates:true}).Sheets.Synthetic;
 const rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,defval:''});
+assert.equal(rows[1][2],900000005);
 assert.equal(rows[1][5],'0590000001'); assert.equal(rows[1][40],'a009'); assert.equal(rows[1][41],2);
 assert.equal(Object.prototype.toString.call(rows[1][4]),'[object Date]');
 const normalized=c.normalizeImportedRow('db_families',rows[1],42);

@@ -709,7 +709,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 <div class="card">
                     <label for="vulnerableSearch">بحث بالاسم أو الهوية أو كود الأسرة</label>
                     <input id="vulnerableSearch" type="search" oninput="renderVulnerable()">
-                    <button type="button" class="btn btn-blue" onclick="exportVulnerable()">تصدير النتائج</button>
+                    <button type="button" class="btn btn-blue" onclick="exportVulnerable()">📥 تصدير النتائج المفلترة</button>
                     <label for="vulnerableImport">استيراد كشف الأسر الهشّة</label>
                     <input id="vulnerableImport" type="file" accept=".xlsx,.xls" onchange="importVulnerable(event)">
                     <div class="table-responsive">
@@ -983,6 +983,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                         <input type="file" id="imp_aids" accept=".xlsx, .xls" style="display:none;" onchange="importExcel(event, 'db_aids', 6)">
                         <button class="btn btn-green" style="margin:0;" onclick="document.getElementById('imp_aids').click()">📤 استيراد إكسل</button>
                         <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('aidsTable', 'المساعدات.xlsx')">📥 تصدير إكسل</button>
+                        <button class="btn btn-blue" style="margin:0; background-color:#7c3aed;" onclick="exportFilteredTable('aidsTable', 'المساعدات_المفلترة.xlsx')">📥 تصدير المفلتر</button>
                         <button class="btn btn-red" style="margin:0;" onclick="clearDB('db_aids', 'كشف الاستلام')">🗑 تفريغ الكشف</button>
                     </div>
                     <div class="table-responsive"><table id="aidsTable"><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>القاطع</th><th>النوع</th><th>ملاحظة</th><th>الكمية</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
@@ -1014,6 +1015,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                         <input type="file" id="imp_injured" accept=".xlsx, .xls" style="display:none;" onchange="importExcel(event, 'db_injured', 7)">
                         <button class="btn btn-green" style="margin:0;" onclick="document.getElementById('imp_injured').click()">📤 استيراد إكسل</button>
                         <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('injuredTable', 'المصابين.xlsx')">📥 تصدير إكسل</button>
+                        <button class="btn btn-blue" style="margin:0; background-color:#7c3aed;" onclick="exportFilteredTable('injuredTable', 'المصابين_المفلتر.xlsx')">📥 تصدير المفلتر</button>
                         <button class="btn btn-red" style="margin:0;" onclick="clearDB('db_injured', 'كشف المصابين')">🗑 تفريغ الكشف</button>
                     </div>
                     <div class="table-responsive"><table id="injuredTable"><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الميلاد</th><th>الاصابة</th><th>الجوال</th><th>ملاحظات</th><th>بقاعدة الأسر</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
@@ -1047,6 +1049,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                         <input type="file" id="imp_orphans" accept=".xlsx, .xls" style="display:none;" onchange="importExcel(event, 'db_orphans', 9)">
                         <button class="btn btn-green" style="margin:0;" onclick="document.getElementById('imp_orphans').click()">📤 استيراد إكسل</button>
                         <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('orphansTable', 'الأيتام.xlsx')">📥 تصدير إكسل</button>
+                        <button class="btn btn-blue" style="margin:0; background-color:#7c3aed;" onclick="exportFilteredTable('orphansTable', 'الأيتام_المفلتر.xlsx')">📥 تصدير المفلتر</button>
                         <button class="btn btn-red" style="margin:0;" onclick="clearDB('db_orphans', 'كشف الأيتام')">🗑 تفريغ الكشف</button>
                     </div>
                     <div class="table-responsive"><table id="orphansTable"><thead><tr><th>#</th><th>اسم اليتيم</th><th>الهوية</th><th>الميلاد</th><th>الوصي</th><th>هوية الوصي</th><th>تاريخ الاستشهاد</th><th>الشهيد/ة</th><th>هوية الشهيد/ة</th><th>جوال</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
@@ -1080,6 +1083,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                         <input type="file" id="imp_children" accept=".xlsx, .xls" style="display:none;" onchange="importExcel(event, 'db_children', 10)">
                         <button class="btn btn-green" style="margin:0;" onclick="document.getElementById('imp_children').click()">📤 استيراد إكسل</button>
                         <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('childrenTable', 'الأطفال.xlsx')">📥 تصدير إكسل</button>
+                        <button class="btn btn-blue" style="margin:0; background-color:#7c3aed;" onclick="exportFilteredTable('childrenTable', 'الأطفال_المفلتر.xlsx')">📥 تصدير المفلتر</button>
                         <button class="btn btn-red" style="margin:0;" onclick="clearDB('db_children', 'كشف الأطفال')">🗑 تفريغ الكشف</button>
                     </div>
                     <div class="table-responsive"><table id="childrenTable"><thead><tr><th>#</th><th>اسم الطفل</th><th>الهوية</th><th>الميلاد</th><th>الجنس</th><th>اسم الأب</th><th>هوية الأب</th><th>الجوال</th><th>اسم الأم</th><th>هوية الأم</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
@@ -1110,6 +1114,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                         <input type="file" id="imp_chronic" accept=".xlsx, .xls" style="display:none;" onchange="importExcel(event, 'db_chronic', 7)">
                         <button class="btn btn-green" style="margin:0;" onclick="document.getElementById('imp_chronic').click()">📤 استيراد إكسل</button>
                         <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('chronicTable', 'أمراض.xlsx')">📥 تصدير إكسل</button>
+                        <button class="btn btn-blue" style="margin:0; background-color:#7c3aed;" onclick="exportFilteredTable('chronicTable', 'الأمراض_المفلتر.xlsx')">📥 تصدير المفلتر</button>
                         <button class="btn btn-red" style="margin:0;" onclick="clearDB('db_chronic', 'كشف الأمراض المزمنة')">🗑 تفريغ الكشف</button>
                     </div>
                     <div class="table-responsive"><table id="chronicTable"><thead><tr><th>#</th><th>المريض</th><th>الهوية</th><th>الميلاد</th><th>الجنس</th><th>المرض</th><th>الدواء</th><th>الجوال</th><th>إجراء</th></tr></thead><tbody></tbody></table></div>
@@ -1162,6 +1167,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                             <input type="file" id="imp_fund_in" accept=".xlsx, .xls" style="display:none;" onchange="importFund(event, 'in')">
                             <button class="btn btn-green" style="margin:0;" onclick="document.getElementById('imp_fund_in').click()">📤 استيراد الوارد</button>
                             <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('fundInTable', 'الوارد.xlsx')">📥 تصدير الوارد</button>
+                            <button class="btn btn-blue" style="margin:0; background-color:#7c3aed;" onclick="exportFilteredTable('fundInTable', 'الوارد_المفلتر.xlsx')">📥 تصدير المفلتر</button>
                         </div>
                         <div class="table-responsive">
                             <table id="fundInTable"><thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>الجهة</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody></tbody></table>
@@ -1175,6 +1181,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                             <input type="file" id="imp_fund_out" accept=".xlsx, .xls" style="display:none;" onchange="importFund(event, 'out')">
                             <button class="btn btn-green" style="margin:0;" onclick="document.getElementById('imp_fund_out').click()">📤 استيراد الصادر</button>
                             <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('fundOutTable', 'الصادر.xlsx')">📥 تصدير الصادر</button>
+                            <button class="btn btn-blue" style="margin:0; background-color:#7c3aed;" onclick="exportFilteredTable('fundOutTable', 'الصادر_المفلتر.xlsx')">📥 تصدير المفلتر</button>
                         </div>
                         <div class="table-responsive">
                             <table id="fundOutTable"><thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>الجهة</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody></tbody></table>
@@ -1191,6 +1198,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                     <div class="btn-group-tools">
                         <input type="text" id="subSearch" onkeyup="filterSubscribers()" placeholder="بحث عن عائلة أو هوية..." style="flex:1; padding:10px; border:2px solid #38bdf8; border-radius:4px; max-width:300px;">
                         <button class="btn btn-blue" style="margin:0;" onclick="exportExcel('subscribersTable', 'دافعو_الاشتراك.xlsx')">📥 تصدير الكشف</button>
+                        <button class="btn btn-blue" style="margin:0; background-color:#7c3aed;" onclick="exportFilteredTable('subscribersTable', 'دافعو_الاشتراك_المفلتر.xlsx')">📥 تصدير المفلتر</button>
                         <button type="button" class="btn btn-blue" onclick="exportSubscriptionMovements()">تصدير حركات الاشتراك</button>
                         <label for="subscriptionImport">استيراد حركات الاشتراك</label>
                         <input id="subscriptionImport" type="file" accept=".xlsx,.xls" onchange="importSubscriptionMovements(event)">
@@ -2558,7 +2566,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const prev = tbody.__V;
             if (virt) {
                 // جدول كبير: لا نبني كل الصفوف في الصفحة، فقط الصفحة الحالية
-                const V = tbody.__V = {n: db.length, make: i => rowHtml(i, Array.isArray(db[i]) ? db[i] : [], cells[i].slice(1, 1 + fieldCount)), cells, txt, q: prev ? prev.q : '', shown: Math.max(VT.PAGE, prev ? prev.shown : 0), vis: [], rowFilter: tableId === 'aidsTable' ? i => matchesAidFilter(getDB('db_aids')[i]) : null};
+                const V = tbody.__V = {n: db.length, make: i => rowHtml(i, Array.isArray(db[i]) ? db[i] : [], cells[i].slice(1, 1 + fieldCount)), cells, txt, q: prev ? prev.q : '', shown: Math.max(VT.PAGE, prev ? prev.shown : 0), vis: [], rowFilter: tableId === 'aidsTable' ? i => matchesAidFilter(getDB('db_aids')[i]) : null, hasFilter: tableId === 'aidsTable' ? () => !!(document.getElementById('aidFilterDate')?.value || document.getElementById('aidFilterType')?.value.trim()) : null};
                 const inp = searchMap[tableId] && document.getElementById(searchMap[tableId]);
                 if (inp) V.q = toLatin(String(inp.value || '')).trim().toLowerCase();
                 VT.render(tbody); return;
@@ -2695,9 +2703,14 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : formatted;
             }
             const text = excelClean(value);
-            if (/^(الكمية|المبلغ|المدفوع|الأفراد|إجمالي الأفراد|عدد .+)$/.test(header)) {
-                const number = Number(toLatin(text));
-                if (text !== '' && Number.isFinite(number)) return number;
+            if (text === '') return '';
+            // تصدير جميع الأرقام (الهويات، الكميات، المبالغ، أعداد الأفراد...) بصيغة رقم لتفادي رسالة Convert to Number في Excel
+            // مع الحفاظ على الصفر البادئ في أرقام الجوال/الأكواد (مثل 0590000001) حتى لا يضيع
+            let clean = toLatin(text).replace(/,/g, '').trim();
+            if (/^(المبلغ|المدفوع|إجمالي المدفوع)$/.test(header)) clean = clean.replace(/₪/g, '').trim();
+            if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(clean)) {
+                const number = Number(clean);
+                if (Number.isInteger(number) ? Number.isSafeInteger(number) : Number.isFinite(number)) return number;
             }
             return text;
         }
@@ -2706,6 +2719,11 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const aoa = [headers, ...rows.map(row => headers.map((header, i) => excelCell(header, row?.[i])))];
             if (aoa.length <= 1) { toast('⚠️ لا توجد بيانات لتصديرها.'); return; }
             const ws = XLSX.utils.aoa_to_sheet(aoa, {cellDates:true, dateNF:'dd/mm/yyyy'});
+            Object.keys(ws).forEach(addr => {
+                if (addr[0] === '!') return;
+                const cell = ws[addr];
+                if (cell && cell.t === 'n' && Number.isInteger(cell.v) && Math.abs(cell.v) >= 1e9) cell.z = '0';
+            });
             ws['!cols'] = headers.map((h,i) => {
                 let max = String(h).length;
                 for (let j=1; j<Math.min(aoa.length,501); j++) max=Math.max(max,String(aoa[j][i]||'').length);
@@ -2744,6 +2762,50 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 const f = db[(parseInt(tr.cells[0].textContent, 10) || 0) - 1]; if (f) rows.push(f);
             });
             exportRowsToExcel(EXCEL_SCHEMAS.db_families, rows, 'كشف_الأسر_المفلتر.xlsx', 'الأسر المفلترة');
+        }
+
+        function exportFilteredTable(tableId, filename) {
+            try {
+                if (tableId === 'familiesTable') { exportFilteredExcel(); return; }
+                const dbKey = TABLE_TO_DB[tableId];
+                if (!dbKey) { alert('❌ لم يتم العثور على مصدر البيانات لهذا الكشف.'); return; }
+                const table = document.getElementById(tableId), tb = table && table.tBodies[0];
+                if (!tb) return;
+                const pr = (typeof ADV !== 'undefined' && ADV.predicate) ? ADV.predicate(tableId) : null;
+                if (tb.__V) {
+                    const V = tb.__V, db = getDB(dbKey), rows = [];
+                    for (let i = 0; i < V.n; i++) {
+                        if (V.q && !matchTokens(V.txt[i], V.q)) continue;
+                        if (V.rowFilter && !V.rowFilter(i)) continue;
+                        if (pr && !pr(V.cells[i])) continue;
+                        if (db[i]) rows.push(db[i]);
+                    }
+                    exportRowsToExcel(EXCEL_SCHEMAS[dbKey], rows, filename, 'النتائج المفلترة');
+                    return;
+                }
+                if (typeof ADV !== 'undefined' && ADV.apply) ADV.apply(tableId);
+                let source = null, headers = EXCEL_SCHEMAS[dbKey], sheet = 'النتائج المفلترة';
+                if (tableId === 'subscribersTable') {
+                    source = subscriberRows();
+                    headers = ['الاسم','الهوية','القاطع','المدفوع','الحالة'];
+                    sheet = 'دافعو الاشتراك';
+                } else if (tableId === 'fundInTable' || tableId === 'fundOutTable') {
+                    const wantIn = tableId === 'fundInTable';
+                    source = getDB('db_fund').filter(r => Array.isArray(r) && (wantIn ? String(r[1]||'').includes('وارد') : !String(r[1]||'').includes('وارد')));
+                } else {
+                    source = getDB(dbKey);
+                }
+                const rows = [];
+                Array.from(tb.rows).forEach(tr => {
+                    if (tr.classList.contains('adv-hide') || tr.classList.contains('adv-empty') || tr.classList.contains('vt-more') || tr.style.display === 'none' || tr.cells.length < 3) return;
+                    const idx = parseInt(toLatin(tr.cells[0].textContent), 10) - 1;
+                    if (idx >= 0 && source[idx]) rows.push(source[idx]);
+                });
+                exportRowsToExcel(headers, rows, filename, sheet);
+            } catch (err) {
+                console.error('exportFilteredTable error:', err);
+                alert('❌ تعذر تصدير النتائج المفلترة: ' + (err && err.message ? err.message : err));
+            }
         }
 
         /* ================= تعديل أي سجل من الإدارة (كل الكشوفات) ================= */
@@ -3520,7 +3582,7 @@ const ADV = (function () {
     function activeCount(id) { const st = states[id]; return st ? st.conds.filter(isActiveCond).length : 0; }
     function visibleData(tableId) {
         const table = document.getElementById(tableId), info = tableInfo(table);
-        { const tb0 = table.tBodies[0]; if (tb0 && tb0.__V) { const V = tb0.__V, pr = predicate(tableId); const keep = V.cells.filter((c, i) => (!V.q || matchTokens(V.txt[i], V.q)) && (!pr || pr(c))); return {headers: info.cols.map(c => c.label), rows: keep.map(r => info.cols.map(c => r[c.i]))}; } }
+        { const tb0 = table.tBodies[0]; if (tb0 && tb0.__V) { const V = tb0.__V, pr = predicate(tableId); const keep = V.cells.filter((c, i) => (!V.q || matchTokens(V.txt[i], V.q)) && (!V.rowFilter || V.rowFilter(i)) && (!pr || pr(c))); return {headers: info.cols.map(c => c.label), rows: keep.map(r => info.cols.map(c => r[c.i]))}; } }
         const rows = dataRows(table, info.width).filter(tr => !tr.classList.contains('adv-hide') && tr.style.display !== 'none');
         return {headers: info.cols.map(c => c.label), rows: rows.map(tr => info.cols.map(c => cellText(tr.cells[c.i])))};
     }
@@ -4168,10 +4230,11 @@ const VT = (function () {
         for (let i = 0; i < V.n; i++) { if (q && !matchTokens(V.txt[i], q)) continue; if (V.rowFilter && !V.rowFilter(i)) continue; if (pr && !pr(V.cells[i])) continue; vis.push(i); }
         V.vis = vis; const n = Math.min(vis.length, V.shown), w = table.tHead ? table.tHead.rows[0].cells.length : 8;
         let h = ''; for (let k = 0; k < n; k++) h += V.make(vis[k]);
-        if (!vis.length) h = '<tr class="adv-empty"><td colspan="' + w + '">' + (q || pr ? 'لا توجد نتائج مطابقة.' : '📭 لا توجد سجلات في هذا الكشف بعد.') + '</td></tr>';
+        const activeTop = !!(q || pr || (V.hasFilter && V.hasFilter()));
+        if (!vis.length) h = '<tr class="adv-empty"><td colspan="' + w + '">' + (activeTop ? 'لا توجد نتائج مطابقة.' : '📭 لا توجد سجلات في هذا الكشف بعد.') + '</td></tr>';
         else if (n < vis.length) h += '<tr class="vt-more"><td colspan="' + w + '"><button type="button" class="btn btn-blue" onclick="VT.more(\'' + table.id + '\')">عرض المزيد (' + (vis.length - n) + ' متبقية)</button> <button type="button" class="btn" onclick="VT.all(\'' + table.id + '\')">عرض الكل</button></td></tr>';
         tb.innerHTML = h; watch(tb);
-        const c = counter(table); if (c) c.textContent = (q || pr) ? 'النتائج المطابقة: ' + vis.length + ' من ' + V.n : 'إجمالي السجلات: ' + V.n + (n < vis.length ? ' (معروض ' + n + ')' : '');
+        const c = counter(table); if (c) c.textContent = activeTop ? 'النتائج المطابقة: ' + vis.length + ' من ' + V.n : 'إجمالي السجلات: ' + V.n + (n < vis.length ? ' (معروض ' + n + ')' : '');
         const box = document.querySelector('.adv[data-for="' + table.id + '"]');
         if (box) { box.querySelector('.adv-result').innerHTML = 'النتائج: <b>' + vis.length + '</b> من ' + V.n; box.querySelector('.adv-count').textContent = ADV.activeCount(table.id) || ''; }
     }
@@ -4213,7 +4276,7 @@ function buildStockTab() {
     d.innerHTML = '<div class="header"><h1>📦 المخزون والمواد العينية</h1><p style="margin:2px 0 0;color:#7b808c;font-size:13px">سجّل ما يصل المخيم من مواد (مياه، خبز، أرز، تكايا...) وما يُوزَّع منها، ويحسب النظام المتبقي تلقائياً.</p></div>'
         + '<div class="card"><div class="stock-bar"><div id="stockQuick" class="stock-quick"></div><div class="stock-tools"><label style="margin:0">الفترة:</label><select id="stockPeriod" onchange="window.__stockP=this.value;loadStock()"><option value="today">اليوم</option><option value="7">آخر 7 أيام</option><option value="month">هذا الشهر</option><option value="all">الكل</option></select><button class="btn btn-blue" style="margin:0" onclick="openStockDialog()">➕ تسجيل حركة</button><button class="btn btn-blue" style="margin:0" onclick="openStockItems()">⚙️ الأصناف</button></div></div></div>'
         + '<div id="stockTiles" class="stat-grid"></div>'
-        + '<div class="card"><h2 class="card-title">📋 سجل الحركات</h2><div class="btnrow" style="gap:10px;flex-wrap:wrap"><input type="text" id="stockSearch" oninput="filterSimpleTable(\'stockTable\',\'stockSearch\')" placeholder="🔍 بحث بالصنف / الجهة / التاريخ..." style="flex:1;min-width:220px"><button class="btn btn-blue" style="margin:0" onclick="exportExcel(\'stockTable\',\'المخزون.xlsx\')">📥 تصدير إكسل</button><label for="stockImport">استيراد الحركات</label><input id="stockImport" type="file" accept=".xlsx,.xls" onchange="importExcel(event,\'db_stock\',7)"></div>'
+        + '<div class="card"><h2 class="card-title">📋 سجل الحركات</h2><div class="btnrow" style="gap:10px;flex-wrap:wrap"><input type="text" id="stockSearch" oninput="filterSimpleTable(\'stockTable\',\'stockSearch\')" placeholder="🔍 بحث بالصنف / الجهة / التاريخ..." style="flex:1;min-width:220px"><button class="btn btn-blue" style="margin:0" onclick="exportExcel(\'stockTable\',\'المخزون.xlsx\')">📥 تصدير إكسل</button><button class="btn btn-blue" style="margin:0;background-color:#7c3aed" onclick="exportFilteredTable(\'stockTable\',\'المخزون_المفلتر.xlsx\')">📥 تصدير المفلتر</button><label for="stockImport">استيراد الحركات</label><input id="stockImport" type="file" accept=".xlsx,.xls" onchange="importExcel(event,\'db_stock\',7)"></div>'
         + '<div class="table-responsive"><table id="stockTable"><thead><tr><th>#</th><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th>الجهة / المستلم</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody></tbody></table></div></div>';
     fund.insertAdjacentElement('afterend', d);
     const nav = document.getElementById('nav-fund');

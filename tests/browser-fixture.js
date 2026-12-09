@@ -68,6 +68,17 @@ async function verify() {
     filterSimpleTable('aidsTable', 'aidsSearch');
     const aidRowsVisible = Array.from(document.querySelectorAll('#aidsTable tbody tr:not(.adv-empty)')).filter(tr => tr.style.display !== 'none');
     assert(aidRowsVisible.length === 1 && aidRowsVisible[0].textContent.includes('Food A'), 'aid date/type filter failed');
+    let aidBytes;
+    const origWrite = XLSX.writeFile;
+    XLSX.writeFile = wb => { aidBytes = XLSX.write(wb, {type:'array', bookType:'xlsx'}); };
+    exportFilteredTable('aidsTable', 'aids-filtered.xlsx');
+    XLSX.writeFile = origWrite;
+    const aidSheet = XLSX.read(aidBytes, {type:'array'}).Sheets['النتائج المفلترة'];
+    const aidExp = XLSX.utils.sheet_to_json(aidSheet, {header:1, raw:true, defval:''});
+    assert(aidExp.length === 2 && aidExp[1][3] === 'Food A' && aidExp[1][1] === 900000001 && aidExp[1][5] === 2, 'filtered aids export or numeric conversion failed');
+    ['aids-tab','injured-tab','orphans-tab','children-tab','chronic-tab','fund-tab','subscribers-tab','stock-tab'].forEach(tabId => {
+        assert(document.querySelector('#' + tabId + ' button[onclick*="exportFilteredTable"]'), 'missing filtered export button in ' + tabId);
+    });
     document.getElementById('aidFilterDate').value = '';
     document.getElementById('aidFilterType').value = '';
     ADV.openChildrenAges();
