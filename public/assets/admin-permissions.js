@@ -176,8 +176,8 @@
         + '<td>' + badge + '</td>'
         + '<td style="white-space:normal;min-width:220px;font-size:12px;">' + esc(summarizeAdminPerms(a)) + '</td>'
         + '<td style="white-space:nowrap">'
-        + '<button type="button" class="btn btn-blue" style="margin:0 0 0 6px;padding:5px 10px;font-size:12px;" onclick="openAdminFormModal(\'' + esc(a.uid) + '\')">✏️ تعديل</button>'
-        + (a.uid === me ? '' : '<button type="button" class="btn btn-red" style="margin:0;padding:5px 10px;font-size:12px;" onclick="confirmDeleteAdmin(\'' + esc(a.uid) + '\')">🗑️ حذف</button>')
+        + '<button type="button" class="btn btn-blue" style="margin:0 0 0 6px;padding:5px 10px;font-size:12px;" data-uid="' + esc(a.uid) + '" onclick="openAdminFormModal(this.dataset.uid)">✏️ تعديل</button>'
+        + (a.uid === me ? '' : '<button type="button" class="btn btn-red" style="margin:0;padding:5px 10px;font-size:12px;" data-uid="' + esc(a.uid) + '" onclick="confirmDeleteAdmin(this.dataset.uid)">🗑️ حذف</button>')
         + '</td></tr>';
     }).join('');
   }

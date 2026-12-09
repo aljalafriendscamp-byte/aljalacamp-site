@@ -12,6 +12,8 @@ if (Buffer.byteLength(process.env.CAMP_RECOVERY_SECRET || '') < 32) {
 
 const { issueFamilyResetLink, linkedFamily, requireRecentAdmin } = require('./family-reset.cjs');
 const { deleteAdmin, getMyPermissions, listAdmins, saveAdmin } = require('./admin-users.cjs');
+const { clientIp, createRateLimiter } = require('./rate-limit.cjs');
+const isIpRateLimited = createRateLimiter({ maxRequests: 40, windowMs: 5 * 60_000 });
 const { createPasswordStore } = require('./password-store.cjs');
 const { changeManagedPassword } = require('./managed-password.cjs');
 const { updateExisting } = require('./update-existing.cjs');
@@ -97,9 +99,24 @@ async function readJson(req) {
   return data;
 }
 
+let cachedFamilies = null, cachedFamiliesAt = 0, cachedFamiliesPromise = null;
 async function lookupFamily(id) {
-  const snap = await db.ref('db_families').get();
-  const rows = Object.values(snap.val() || {}).filter(row => digits(row?.[2]) === id);
+  const now = Date.now();
+  if (!cachedFamilies || now - cachedFamiliesAt > 30_000) {
+    if (!cachedFamiliesPromise) {
+      cachedFamiliesPromise = db.ref('db_families').get().then(snap => {
+        cachedFamilies = Object.values(snap.val() || {});
+        cachedFamiliesAt = Date.now();
+        cachedFamiliesPromise = null;
+        return cachedFamilies;
+      }).catch(err => {
+        cachedFamiliesPromise = null;
+        throw err;
+      });
+    }
+    await cachedFamiliesPromise;
+  }
+  const rows = cachedFamilies.filter(row => digits(row?.[2]) === id);
   return rows.length === 1 ? rows[0] : null;
 }
 
@@ -176,6 +193,9 @@ const server = http.createServer(async (req, res) => {
   }
   if (!endpoints.has(name) && !adminPaths.has(name) && name !== changePath && name !== resetPath) return send(res, 404, {error:'not-found'});
   if (req.method !== 'POST') return send(res, 405, {error:'method'});
+  if ((endpoints.has(name) || name === resetPath) && isIpRateLimited(clientIp(req))) {
+    return send(res, 429, {error:'rate-limit'});
+  }
 
   let body;
   try { body = await readJson(req); } catch { return send(res, 400, {error:'request'}); }

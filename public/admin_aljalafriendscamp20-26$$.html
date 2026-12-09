@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com; frame-src 'self' https://aljalacamp.firebaseapp.com; connect-src https://*.firebaseio.com wss://*.firebaseio.com https://*.googleapis.com https://aljalacamp-recovery.onrender.com https://*.onrender.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'self'; form-action 'self'">
     <title>إدارة المخيم - قواعد البيانات الموحدة</title>
     <meta name="theme-color" content="#12292d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1678,7 +1679,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             const sel=document.getElementById('ann_sec'), cur=sel.value;
             sel.innerHTML='<option value="all">كل القواطع</option>'+[...set].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(''); sel.value=cur||'all';
             const tb=document.querySelector('#annTable tbody'); tb.innerHTML=''; const ents=Object.entries(obj('db_announcements')).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
-            ents.forEach((e,i)=>{const a=e[1];tb.innerHTML+='<tr><td>'+(i+1)+'</td><td><strong>'+esc(a.ti)+'</strong></td><td style="white-space:normal;min-width:240px;">'+esc(a.tx)+'</td><td>'+esc(a.sec==='all'?'الكل':a.sec)+'</td><td>'+esc(a.exp||'-')+'</td><td><button class="btn btn-red" style="margin:0;padding:4px 8px;font-size:11px;" onclick="delAnn(\''+esc(e[0])+'\')">حذف</button></td></tr>';});
+            ents.forEach((e,i)=>{const a=e[1];tb.innerHTML+='<tr><td>'+(i+1)+'</td><td><strong>'+esc(a.ti)+'</strong></td><td style="white-space:normal;min-width:240px;">'+esc(a.tx)+'</td><td>'+esc(a.sec==='all'?'الكل':a.sec)+'</td><td>'+esc(a.exp||'-')+'</td><td><button class="btn btn-red" style="margin:0;padding:4px 8px;font-size:11px;" data-id="'+esc(e[0])+'" onclick="delAnn(this.dataset.id)">حذف</button></td></tr>';});
             if(!ents.length) tb.innerHTML='<tr><td colspan="6" style="text-align:center;">لا توجد إعلانات.</td></tr>';
         }
         function addAnn(e){
@@ -1896,6 +1897,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
         async function ingestInbox(inbox) {
             const ok = ['db_edit_requests','db_complaints','db_children','db_chronic','db_injured','db_orphans'];
             for (const fid of Object.keys(inbox || {})) for (const k of Object.keys(inbox[fid] || {})) {
+                if (!/^\d{9}$/.test(fid) || !/^[-A-Za-z0-9_]{1,80}$/.test(k)) continue;
                 const pathKey = fid + '/' + k;
                 if (_inboxProcessing.has(pathKey)) continue;
                 const original = inbox[fid][k];
@@ -2196,9 +2198,9 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
                 keys.forEach((key, idx) => {
                     const item = reqs[key], p = item.payload || [];
                     tbl.innerHTML += '<tr><td>' + (idx + 1) + '</td>' + (dbKey === 'db_children' ? '<td>' + (isChildEdit(dbKey, item.payload) ? '<span style="background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold;">✏ تعديل بيانات</span>' : '<span style="background:#d1fae5;color:#047857;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold;">➕ طفل جديد</span>') + '</td>' : '') + '<td>' + esc(item.id) + '</td>' + cols.map((c, j) => '<td>' + (j === 0 ? '<strong>' + esc(p[c]) + '</strong>' : esc(p[c])) + '</td>').join('')
-                        + '<td><button class="btn btn-blue" style="margin:0;padding:4px 8px;" onclick="viewAddReq(\'' + dbKey + '\',\'' + esc(key) + '\')">👁 التفاصيل</button> '
-                        + '<button class="btn btn-green" style="margin:0;padding:4px 8px;" onclick="approveAddReq(\'' + dbKey + '\',\'' + esc(key) + '\')">✔ قبول</button> '
-                        + '<button class="btn btn-red" style="margin:0;padding:4px 8px;" onclick="rejectAddReq(\'' + dbKey + '\',\'' + esc(key) + '\')">❌ رفض</button></td></tr>';
+                        + '<td><button class="btn btn-blue" style="margin:0;padding:4px 8px;" data-db="' + esc(dbKey) + '" data-key="' + esc(key) + '" onclick="viewAddReq(this.dataset.db,this.dataset.key)">👁 التفاصيل</button> '
+                        + '<button class="btn btn-green" style="margin:0;padding:4px 8px;" data-db="' + esc(dbKey) + '" data-key="' + esc(key) + '" onclick="approveAddReq(this.dataset.db,this.dataset.key)">✔ قبول</button> '
+                        + '<button class="btn btn-red" style="margin:0;padding:4px 8px;" data-db="' + esc(dbKey) + '" data-key="' + esc(key) + '" onclick="rejectAddReq(this.dataset.db,this.dataset.key)">❌ رفض</button></td></tr>';
                 });
                 if (!keys.length) tbl.innerHTML = '<tr><td colspan="7" style="text-align:center;">' + emptyMsg + '</td></tr>';
             };
@@ -2236,7 +2238,7 @@ table.fx th:last-child,table.fx td:last-child{width:150px}
             }
             h += '<p style="font-size:12px;color:#64748b;margin-top:8px;">تاريخ الطلب: ' + esc((item.date || '').split('T')[0] || '-') + '</p>';
             const wa = fam ? waLink(fam[5], 'السلام عليكم، معك إدارة مخيم الأصدقاء الجلاء بخصوص طلبك: ') : '';
-            h += '<div class="btnrow"><button class="btn btn-green" onclick="approveAddReq(\'' + dbKey + '\',\'' + esc(reqKey) + '\');closeModal();">✔ قبول</button><button class="btn btn-red" onclick="rejectAddReq(\'' + dbKey + '\',\'' + esc(reqKey) + '\');">❌ رفض</button>' + (wa ? '<a class="btn btn-green" style="background:#25d366;" target="_blank" rel="noopener" href="' + esc(wa) + '">💬 واتساب</a>' : '') + '<button class="btn btn-blue" onclick="closeModal()">إغلاق</button></div>';
+            h += '<div class="btnrow"><button class="btn btn-green" data-db="' + esc(dbKey) + '" data-key="' + esc(reqKey) + '" onclick="approveAddReq(this.dataset.db,this.dataset.key);closeModal();">✔ قبول</button><button class="btn btn-red" data-db="' + esc(dbKey) + '" data-key="' + esc(reqKey) + '" onclick="rejectAddReq(this.dataset.db,this.dataset.key);">❌ رفض</button>' + (wa ? '<a class="btn btn-green" style="background:#25d366;" target="_blank" rel="noopener" href="' + esc(wa) + '">💬 واتساب</a>' : '') + '<button class="btn btn-blue" onclick="closeModal()">إغلاق</button></div>';
             openModal(h);
         }
 
@@ -4723,9 +4725,10 @@ function baBatches() {
 }
 function baUndoRender() {
     const bs = baBatches(), box = document.getElementById('ba_undo'); if (!box) return;
-    box.innerHTML = bs.length ? '<div class="card" style="box-shadow:none;background:#f7f8fa;padding:14px!important;margin-top:14px"><b>↩️ آخر الدفعات الجماعية (للتراجع)</b><div class="table-responsive" style="margin-top:8px"><table><tbody>' + bs.map(b => '<tr><td>' + esc(b.type) + '</td><td>' + esc(b.sec || '') + '</td><td>' + esc(b.date ? formatDateValue(b.date) : '') + '</td><td>' + b.n + ' أسرة</td><td><button type="button" class="btn btn-red" style="margin:0;padding:3px 12px;font-size:12px" onclick="baUndo(\'' + b.id + '\')">تراجع</button></td></tr>').join('') + '</tbody></table></div></div>' : '';
+    box.innerHTML = bs.length ? '<div class="card" style="box-shadow:none;background:#f7f8fa;padding:14px!important;margin-top:14px"><b>↩️ آخر الدفعات الجماعية (للتراجع)</b><div class="table-responsive" style="margin-top:8px"><table><tbody>' + bs.map(b => '<tr><td>' + esc(b.type) + '</td><td>' + esc(b.sec || '') + '</td><td>' + esc(b.date ? formatDateValue(b.date) : '') + '</td><td>' + b.n + ' أسرة</td><td><button type="button" class="btn btn-red" style="margin:0;padding:3px 12px;font-size:12px" data-id="' + esc(b.id) + '" onclick="baUndo(this.dataset.id)">تراجع</button></td></tr>').join('') + '</tbody></table></div></div>' : '';
 }
 function baUndo(id) {
+    if (typeof hasActionPerm === 'function' && !hasActionPerm('delete')) { alert('⛔ ليست لديك صلاحية التراجع أو الحذف.'); return; }
     const g = baBatches().find(b => b.id === id); if (!g) return;
     if (!confirm('التراجع عن دفعة «' + g.type + '» (' + g.n + ' أسرة)؟ سيتم حذف هذه السجلات من كشف الاستلام.')) return;
     const keys = getDB('db_aids').filter(a => Array.isArray(a) && a[7] === id).map(a => safeKey(digitsOf(a[1])));

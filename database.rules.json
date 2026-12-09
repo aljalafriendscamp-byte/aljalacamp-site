@@ -61,8 +61,8 @@
       ".write": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin' && root.child('admin_permissions/' + auth.uid).exists() && root.child('admin_permissions/' + auth.uid + '/actions/approveOrphans').val() === true"
     },
     "db_reqlog": {
-      ".read": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin'",
-      ".write": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin'"
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin' && (!root.child('admin_permissions/' + auth.uid).exists() || root.child('admin_permissions/' + auth.uid + '/tabs/requests').val() === true || root.child('admin_permissions/' + auth.uid + '/tabs/dashboard').val() === true || root.child('admin_permissions/' + auth.uid + '/tabs/familyHistory').val() === true || root.child('admin_permissions/' + auth.uid + '/tabs/search').val() === true)",
+      ".write": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin' && (!root.child('admin_permissions/' + auth.uid).exists() || (root.child('admin_permissions/' + auth.uid + '/tabs/requests').val() === true && (root.child('admin_permissions/' + auth.uid + '/actions/edit').val() === true || root.child('admin_permissions/' + auth.uid + '/actions/approveOrphans').val() === true)))"
     },
     "db_announcements": {
       ".read": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin'",
@@ -100,19 +100,12 @@
       ".write": "auth != null && root.child('admins/' + auth.uid).val() === 'super_admin'",
       "$id": {
         ".read": "auth != null && root.child('claims/' + auth.uid + '/id').val() === $id",
-        ".write": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin'"
-      }
-    },
-    "qmeta": {
-      "$id": {
-        ".read": true
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin' && (!root.child('admin_permissions/' + auth.uid).exists() || root.child('admin_permissions/' + auth.uid + '/actions/syncPortal').val() === true || root.child('admin_permissions/' + auth.uid + '/actions/add').val() === true || root.child('admin_permissions/' + auth.uid + '/actions/edit').val() === true || root.child('admin_permissions/' + auth.uid + '/actions/delete').val() === true)"
       }
     },
     "claims": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('id').isString() && auth.token.email === newData.child('id').val() + '@camp.local' && newData.child('k1').isString() && newData.child('k2').isString() && newData.child('k1').val() !== newData.child('k2').val() && newData.child('v1').isString() && newData.child('v2').isString() && newData.child('v1').val().length > 0 && newData.child('v2').val().length > 0 && root.child('verify/' + newData.child('id').val() + '/' + newData.child('k1').val()).val() === newData.child('v1').val() && root.child('verify/' + newData.child('id').val() + '/' + newData.child('k2').val()).val() === newData.child('v2').val()",
-        ".validate": "newData.hasChildren(['id','k1','v1','k2','v2'])"
+        ".read": "auth != null && auth.uid === $uid"
       }
     },
     "inbox": {
@@ -120,7 +113,7 @@
       ".write": "auth != null && root.child('admins/' + auth.uid).val() === 'limited_admin' && (!root.child('admin_permissions/' + auth.uid).exists() || root.child('admin_permissions/' + auth.uid + '/tabs/requests').val() === true)",
       "$id": {
         "$key": {
-          ".write": "auth != null && !data.exists() && newData.exists() && root.child('claims/' + auth.uid + '/id').val() === $id",
+          ".write": "auth != null && !data.exists() && newData.exists() && root.child('claims/' + auth.uid + '/id').val() === $id && $key.matches(/^[-A-Za-z0-9_]{1,80}$/)",
           ".validate": "newData.hasChildren(['type','date','payload']) && newData.child('type').isString() && newData.child('type').val().length < 30"
         }
       }
