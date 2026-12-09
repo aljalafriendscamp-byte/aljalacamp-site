@@ -55,7 +55,7 @@ function clearFamilyHistory() {
 }
 
 function openHistoryFor(id) {
-    if (ROLE!=='super_admin') return;
+    if (ROLE!=='super_admin' && !(typeof hasTabPerm==='function' && hasTabPerm('familyHistory'))) return;
     closeModal();
     switchTab('family-history');
     document.getElementById('historyIdentity').value=id;
@@ -75,7 +75,7 @@ function lookupFamilyHistory() {
 
 async function loadFamilyHistory(id, host) {
     host.replaceChildren();
-    if (ROLE !== 'super_admin' || !/^\d{9}$/.test(id)) return;
+    if ((ROLE !== 'super_admin' && !(typeof hasTabPerm === 'function' && hasTabPerm('familyHistory'))) || !/^\d{9}$/.test(id)) return;
     const request = {};
     historyRequests.set(host, request);
     host.textContent = 'جارٍ تحميل سجل الأسرة…';

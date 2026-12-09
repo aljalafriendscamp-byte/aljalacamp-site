@@ -101,6 +101,17 @@ async function verify() {
     assert(!document.querySelector('.settings-pane[data-sec="family-history"]').hidden, 'family-history pane failed inside settings');
     openSettingsSection('audit');
     assert(!document.querySelector('.settings-pane[data-sec="audit"]').hidden, 'audit pane failed inside settings');
+    openSettingsSection('admins');
+    assert(!document.querySelector('.settings-pane[data-sec="admins"]').hidden, 'admins pane failed inside settings');
+    openAdminFormModal();
+    assert(document.getElementById('adminEditForm') && document.querySelectorAll('#adminEditForm input[name="permTab"]').length >= 16, 'admin permissions modal failed');
+    closeModal();
+    const customPerm = resolveEffectivePermissions('limited_admin', { tabs: { aids: true, fund: true }, actions: { add: true } });
+    ROLE = 'limited_admin'; isLimited = true; ADMIN_PERM = customPerm;
+    applyPermissionsToUI(customPerm);
+    assert(!document.getElementById('nav-fund').hidden && document.getElementById('nav-families').hidden, 'custom permissions UI toggle failed');
+    ROLE = 'super_admin'; isLimited = false; ADMIN_PERM = resolveEffectivePermissions('super_admin', null);
+    applyPermissionsToUI(ADMIN_PERM);
     localDB.claims = {};
     localDB.db_families = [first, second];
     localDB.db_edit_requests = [{id, name:first[1], rid:'synthetic-request', newData:first.slice(0,40)}];

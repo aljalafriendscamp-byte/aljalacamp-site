@@ -11,6 +11,7 @@ if (Buffer.byteLength(process.env.CAMP_RECOVERY_SECRET || '') < 32) {
 }
 
 const { issueFamilyResetLink, linkedFamily, requireRecentAdmin } = require('./family-reset.cjs');
+const { deleteAdmin, getMyPermissions, listAdmins, saveAdmin } = require('./admin-users.cjs');
 const { createPasswordStore } = require('./password-store.cjs');
 const { changeManagedPassword } = require('./managed-password.cjs');
 const { updateExisting } = require('./update-existing.cjs');
@@ -34,7 +35,10 @@ if (authEmulator || databaseEmulator) {
   }
 }
 const authRestOrigin = authEmulator ? 'http://' + authEmulator + '/identitytoolkit.googleapis.com' : 'https://identitytoolkit.googleapis.com';
-const adminPaths = new Set(['/api/admin/reset-link', '/api/admin/reveal', '/api/admin/set-password']);
+const adminPaths = new Set([
+  '/api/admin/reset-link', '/api/admin/reveal', '/api/admin/set-password',
+  '/api/admin/my-permissions', '/api/admin/users/list', '/api/admin/users/save', '/api/admin/users/delete'
+]);
 const changePath = '/api/change-password';
 const resetPath = '/api/complete-reset';
 const apiKey = process.env.CAMP_FIREBASE_WEB_API_KEY;
@@ -86,7 +90,7 @@ async function readJson(req) {
   let raw = '';
   for await (const part of req) {
     raw += part;
-    if (Buffer.byteLength(raw) > 2048) throw new Error('Request too large');
+    if (Buffer.byteLength(raw) > 8192) throw new Error('Request too large');
   }
   const data = JSON.parse(raw);
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid body');
@@ -198,6 +202,18 @@ const server = http.createServer(async (req, res) => {
           });
           return send(res, 200, {password});
         }
+        if (name === '/api/admin/my-permissions') {
+          return send(res, 200, await getMyPermissions(auth, db, token));
+        }
+        if (name === '/api/admin/users/list') {
+          return send(res, 200, {admins: await listAdmins(auth, db, token)});
+        }
+        if (name === '/api/admin/users/save') {
+          return send(res, 200, {admin: await saveAdmin(auth, db, token, body, validPassword)});
+        }
+        if (name === '/api/admin/users/delete') {
+          return send(res, 200, await deleteAdmin(auth, db, token, body));
+        }
         if (!validPassword(body.password)) return send(res, 400, {error:'password'});
         if (name === '/api/admin/set-password') {
           const admin = await requireRecentAdmin(auth, db, token);
@@ -235,7 +251,7 @@ const server = http.createServer(async (req, res) => {
         await setAccountPassword(ref, user.uid, body.password, () => auth.updateUser(user.uid, {password:body.password}));
         return send(res, 200, {state:'completed'});
       } catch (error) {
-        const status = {identity:400, 'reset-code':400, reauthenticate:401, role:403, account:404, busy:409}[error.code];
+        const status = {identity:400, 'reset-code':400, 'self-protected':400, 'family-account':400, reauthenticate:401, role:403, account:404, busy:409, 'email-exists':409}[error.code];
         if (status) return send(res, status, {error:error.code});
         throw error;
       }

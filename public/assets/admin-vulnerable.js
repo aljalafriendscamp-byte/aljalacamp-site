@@ -1,6 +1,8 @@
+function canVulnView() { return ROLE === 'super_admin' || (typeof hasTabPerm === 'function' && hasTabPerm('vulnerable')); }
+function canVulnEdit() { return canVulnView() && (ROLE === 'super_admin' || (typeof hasActionPerm === 'function' && hasActionPerm('edit'))); }
 function vulnerableButton(row) {
     const id = digitsOf(row[2]);
-    if (ROLE !== 'super_admin' || !/^\d{9}$/.test(id)) return '';
+    if (!canVulnEdit() || !/^\d{9}$/.test(id)) return '';
     const marked = row[42] === true;
     return '<button class="btn btn-blue" type="button" onclick="setVulnerable(this,\'' + id + '\',' + !marked + ')">' +
         (marked ? 'إزالة من كشف الهشاشة' : 'إضافة إلى كشف الهشاشة') + '</button>';
@@ -18,7 +20,7 @@ function updateVulnerableRows(current, id, marked) {
 }
 
 async function setVulnerable(button, id, marked) {
-    if (ROLE !== 'super_admin' || !/^\d{9}$/.test(id) || button.disabled) return;
+    if (!canVulnEdit() || !/^\d{9}$/.test(id) || button.disabled) return;
     button.disabled = true;
     try {
         const result = await rdb.ref('db_families').transaction(current => updateVulnerableRows(current, id, marked));
@@ -49,7 +51,7 @@ function vulnerableCells(row) {
 }
 
 function renderVulnerable() {
-    if (ROLE !== 'super_admin') return;
+    if (!canVulnView()) return;
     document.getElementById('vulnerableRows').innerHTML = vulnerableResults().map(row =>
         '<tr>' + vulnerableCells(row).map(value => '<td>' + esc(value) + '</td>').join('') +
         '<td><button type="button" class="btn btn-blue" onclick="showFamilyByKey(\'' +
@@ -58,7 +60,7 @@ function renderVulnerable() {
 }
 
 function exportVulnerable() {
-    if (ROLE !== 'super_admin') return;
+    if (!canVulnView() || (typeof hasActionPerm === 'function' && !hasActionPerm('export'))) return;
     exportRowsToExcel(['الكود', 'الاسم', 'الهوية', 'القاطع', 'الأفراد'],
         vulnerableResults().map(vulnerableCells), 'الأسر_الهشّة.xlsx', 'الأسر الهشّة');
 }
@@ -91,7 +93,7 @@ function planVulnerableImport(current, ids) {
 async function importVulnerable(event) {
     const input = event.currentTarget;
     const file = input.files[0];
-    if (ROLE !== 'super_admin' || !file) return;
+    if (!canVulnView() || (ROLE !== 'super_admin' && typeof hasActionPerm === 'function' && !hasActionPerm('import')) || !file) return;
     input.disabled = true;
     try {
         const workbook = XLSX.read(await file.arrayBuffer(), {type:'array'});
@@ -104,7 +106,7 @@ async function importVulnerable(event) {
         const preview = planVulnerableImport(getDB('db_families'), ids);
         if (!preview.changed) { toast('ما في أسر مطابقة بحاجة لتعليم.', 'warn'); return; }
         if (!confirm('سيتم تعليم ' + preview.changed + ' أسرة قائمة. سيتم تخطّي ' + preview.skipped + ' هوية غير مطابقة أو مكررة. متابعة؟')) return;
-        if (ROLE !== 'super_admin') return;
+        if (!canVulnView()) return;
         let plan;
         const result = await rdb.ref('db_families').transaction(current => {
             plan = planVulnerableImport(current, ids);

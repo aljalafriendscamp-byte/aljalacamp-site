@@ -24,12 +24,13 @@ function renderSectorSettings() {
         select.innerHTML = '<option value="">' + placeholder + '</option>' + options;
         if (previous) select.value = previous;
     }
-    document.getElementById('sectorSettings').hidden = ROLE !== 'super_admin';
+    const canSectors = ROLE === 'super_admin' || (typeof hasTabPerm === 'function' && hasTabPerm('sectors'));
+    document.getElementById('sectorSettings').hidden = !canSectors;
 }
 
 async function saveSectorName(event) {
     event.preventDefault();
-    if (ROLE !== 'super_admin') return;
+    if (ROLE !== 'super_admin' && !(typeof hasTabPerm === 'function' && hasTabPerm('sectors') && hasActionPerm('edit'))) return;
     const selected = document.getElementById('sectorKey').value;
     const label = document.getElementById('sectorLabel').value.trim();
     if (!label || label.length > 60 || (!selected && (/[.#$\[\]\/]/.test(label) || Object.hasOwn(Object.prototype, normAr(label))))) {
