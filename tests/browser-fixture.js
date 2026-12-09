@@ -171,6 +171,33 @@ async function verify() {
     assert(signLinks.length === 2 && signLinks.every(a => a.getAttribute('href') === 'https://wa.me/972567074041'), 'developer signature WhatsApp link missing');
     signLinks.forEach(a => { a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click(); });
     assert(Array.from(document.querySelectorAll('.dev-wa-num')).every(el => !el.hidden && el.textContent.includes('+972567074041')), 'developer WhatsApp number did not reveal on click');
+    assert(typeof openSmartChildrenModal === 'function', 'admin-features.js not loaded');
+    openSmartChildrenModal();
+    document.getElementById('scExcludeAid').value = 'Food A';
+    document.getElementById('scMaxAge').value = '12';
+    document.getElementById('scLimit').value = '50';
+    runSmartChildrenFilter();
+    assert(_scRows.length === 1 && _scRows[0].child[0] === 'Older Kid', 'smart children exclude-aid filter failed');
+    let scBytes;
+    const origWriteSc = XLSX.writeFile;
+    XLSX.writeFile = wb => { scBytes = XLSX.write(wb, {type:'array', bookType:'xlsx'}); };
+    exportSmartChildrenExcel();
+    XLSX.writeFile = origWriteSc;
+    const scRows = XLSX.utils.sheet_to_json(XLSX.read(scBytes, {type:'array'}).Sheets['ترشيح الأطفال'], {header:1, raw:true, defval:''});
+    assert(scRows.length === 2 && scRows[1][2] === 900000052 && scRows[1][10] === '0590000001', 'smart children Excel export or numeric cell formatting failed');
+    closeModal();
+    switchTab('quick');
+    document.getElementById('smartAidType').value = 'Food A';
+    document.getElementById('smartTargetCount').value = '10';
+    generateSmartList();
+    assert(_smartFamRows.some(f => f[2] === secondId) && !_smartFamRows.some(f => f[2] === id), 'smart family list failed to exclude Food A recipient');
+    assert(document.querySelector('#smartDistResult button[onclick*="exportSmartList"]'), 'missing smart list export button');
+    assert(buildQuickConfirmHtml(first, 'Food C', 1, '2026-12-09').includes('https://wa.me/972590000001?text='), 'quick confirm WhatsApp link missing');
+    localStorage.removeItem('lastFullPublish');
+    assert(taskList().some(t => t[2] === 'syncPortalsFromSettings()'), 'stale portal sync reminder missing in taskList');
+    document.getElementById('aidFilterDate').value = '2026-11-28';
+    resetAidFilters();
+    assert(document.getElementById('aidFilterDate').value === '', 'resetAidFilters failed to clear date filter');
     document.body.dataset.testResult = 'PASS';
 }
 
